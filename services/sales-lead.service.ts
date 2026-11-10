@@ -25,7 +25,9 @@ import type {
   SalesLeadPage,
   SalesLeadRegionTree,
   SalesLeadSearchParams,
-  SalesLeadWinnerCount
+  SalesLeadWinnerCount,
+  MallRequestRow,
+  MallRequestItem
 } from '~/types/sales-lead'
 
 const BASE = '/admin/sales-leads'
@@ -44,6 +46,28 @@ export const salesLeadService = {
   /** 낙찰업체 고르기 목록 — 같은 검색 조건(권역 포함)의 업체별 수·금액. 고른 업체(winnerBizno)는 무시하고 센다 */
   getWinners (params: Omit<SalesLeadSearchParams, 'page' | 'size'>): Promise<SalesLeadWinnerCount[]> {
     return apiClient.get<SalesLeadWinnerCount[]>(`${BASE}/winners`, { ...params })
+  },
+
+  // ── «쇼핑몰 조달» (2026-11-11) — 같은 검색 조건 모양(fromDate·toDate=접수일, keyword, winnerBizno=계약업체, 권역) ──
+
+  /** 쇼핑몰 조달 권역 트리 — 권역별 납품요구 건수 */
+  getMallRegionTree (params: Omit<SalesLeadSearchParams, 'page' | 'size' | 'regionId' | 'unassigned' | 'unresolved'>): Promise<SalesLeadRegionTree> {
+    return apiClient.get<SalesLeadRegionTree>(`${BASE}/mall/region-tree`, { ...params })
+  },
+
+  /** 쇼핑몰 조달 목록 — 납품요구 1건씩 (접수일 최신순) */
+  searchMall (params: SalesLeadSearchParams): Promise<{ content: MallRequestRow[], totalPages: number, totalElements: number, totalAmount: number }> {
+    return apiClient.get(`${BASE}/mall/requests`, { ...params })
+  },
+
+  /** 쇼핑몰 조달 계약업체 고르기 목록 */
+  getMallCorps (params: Omit<SalesLeadSearchParams, 'page' | 'size'>): Promise<SalesLeadWinnerCount[]> {
+    return apiClient.get<SalesLeadWinnerCount[]>(`${BASE}/mall/corps`, { ...params })
+  },
+
+  /** 납품요구 1건의 품목 */
+  getMallItems (dlvrReqNo: string): Promise<MallRequestItem[]> {
+    return apiClient.get<MallRequestItem[]>(`${BASE}/mall/requests/${encodeURIComponent(dlvrReqNo)}/items`)
   },
 
   /** 상세 (원천 응답 rawJson 포함) */

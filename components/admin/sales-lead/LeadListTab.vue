@@ -11,7 +11,7 @@
     <div class="search-section-compact">
       <div class="search-row-single">
         <div class="search-item">
-          <label>낙찰·계약일:</label>
+          <label>{{ isMall ? '접수일:' : '낙찰·계약일:' }}</label>
           <SearchDateRange
             v-model:start-date="searchForm.fromDate"
             v-model:end-date="searchForm.toDate"
@@ -21,13 +21,13 @@
         </div>
         <div class="search-item">
           <label>종류:</label>
-          <select v-model="searchForm.leadKind" class="status-select" @change="search">
+          <select v-model="searchForm.leadKind" class="status-select" @change="onKindChange">
             <option v-for="opt in LEAD_KIND_FILTER_OPTIONS" :key="opt.value" :value="opt.value">
               {{ opt.label }}
             </option>
           </select>
         </div>
-        <div class="search-item">
+        <div v-if="!isMall" class="search-item">
           <label>단계:</label>
           <select v-model="searchForm.source" class="status-select" @change="search">
             <option v-for="opt in LEAD_STAGE_FILTER_OPTIONS" :key="opt.value" :value="opt.value">
@@ -37,7 +37,7 @@
         </div>
         <!-- 낙찰업체 — 지금 검색 결과에 있는 업체만, 건수 많은 순 (2026-11-10, «판정 상태» 자리) -->
         <div class="search-item">
-          <label>낙찰업체:</label>
+          <label>{{ isMall ? '계약업체:' : '낙찰업체:' }}</label>
           <select v-model="searchForm.winnerBizno" class="status-select winner-select" @change="onWinnerChange">
             <option value="">
               전체 ({{ winners.length }}곳)
@@ -50,7 +50,7 @@
             </option>
           </select>
         </div>
-        <div class="search-item">
+        <div v-if="!isMall" class="search-item">
           <label>영업 진행:</label>
           <select v-model="searchForm.progressStatus" class="status-select" @change="search">
             <option value="">
@@ -61,14 +61,14 @@
             </option>
           </select>
         </div>
-        <div class="search-item">
+        <div v-if="!isMall" class="search-item">
           <label class="stale-check">
             <input v-model="searchForm.staleOnly" type="checkbox" @change="onStaleOnlyChange">
             확인 지연만
           </label>
         </div>
         <!-- 대리점 목록은 리드파워 전용 API 라 관리자에게만 (대리점 소속은 서버가 자기 대리점 것만 준다) -->
-        <div v-if="showAgencyFilter" class="search-item">
+        <div v-if="showAgencyFilter && !isMall" class="search-item">
           <label>담당 대리점:</label>
           <select v-model="searchForm.agencyId" class="status-select" @change="search">
             <option :value="null">
@@ -85,7 +85,7 @@
             v-model="searchForm.keyword"
             type="text"
             class="keyword-input"
-            placeholder="사업명, 공고번호, 수요기관, 업체"
+            :placeholder="isMall ? '납품요구명·번호, 수요기관, 업체' : '사업명, 공고번호, 수요기관, 업체'"
             @keyup.enter="search"
           >
         </div>
@@ -111,6 +111,7 @@
           <div class="table-header">
             <div class="table-info">
               <span>총 <strong>{{ formatNumber(totalElements) }}</strong>건</span>
+              <span v-if="isMall" class="total-amount">· 총금액 <strong>{{ formatAmount(mallTotalAmount) }}</strong></span>
             </div>
             <div class="table-actions">
               <select v-model="pageSize" class="page-size-select" @change="search">
@@ -131,9 +132,76 @@
             <i class="fas fa-spinner fa-spin" />
             <p>데이터를 불러오는 중...</p>
           </div>
-          <div v-else-if="items.length === 0" class="no-data-message">
+          <div v-else-if="isMall ? mallRows.length === 0 : items.length === 0" class="no-data-message">
             <i class="fas fa-search" />
-            <p>조건에 맞는 수집 결과가 없습니다.</p>
+            <p>{{ isMall ? '조건에 맞는 쇼핑몰 납품요구가 없습니다. 접수일 기간을 넓혀 보세요.' : '조건에 맞는 수집 결과가 없습니다.' }}</p>
+          </div>
+          <!-- «쇼핑몰 조달» — 조달 영업 현황과 같은 쇼핑몰 납품요구를 권역별로 (2026-11-11) -->
+          <div v-else-if="isMall" class="table-container">
+            <ul class="m-card-list m-narrow-only">
+              <li v-for="r in mallRows" :key="`mc-${r.dlvrReqNo}`">
+                <button type="button" class="m-card" @click="mallTarget = r">
+                  <div class="m-card-head">
+                    <span class="m-card-title">{{ r.dlvrReqNm || r.dlvrReqNo }}</span>
+                  </div>
+                  <div class="m-card-meta">
+                    {{ r.dminsttNm || '-' }}<template v-if="r.regionName">
+                      · {{ r.regionName }}
+                    </template>
+                  </div>
+                  <div class="m-card-meta">
+                    {{ r.corpNm || '-' }} · {{ r.amount === null ? '-' : formatNumber(r.amount) + '원' }} · {{ r.rcptDate || '-' }}
+                  </div>
+                </button>
+              </li>
+            </ul>
+            <table class="data-table m-wide-only">
+              <thead>
+                <tr>
+                  <th>납품요구명</th>
+                  <th>수요기관</th>
+                  <th>권역</th>
+                  <th>계약업체</th>
+                  <th>금액(원)</th>
+                  <th>접수일</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="r in mallRows" :key="r.dlvrReqNo" class="clickable-row" @click="mallTarget = r">
+                  <td class="text-left title-cell">
+                    <div class="title-clamp" :title="r.dlvrReqNm || ''">
+                      {{ r.dlvrReqNm || '-' }}
+                    </div>
+                    <div class="text-muted small">
+                      {{ r.dlvrReqNo }} · {{ r.dtilPrdctNames || '-' }}<template v-if="r.itemCount > 1">
+                        · {{ r.itemCount }}품목
+                      </template>
+                    </div>
+                  </td>
+                  <td class="text-left org-cell">
+                    {{ r.dminsttNm || '-' }}
+                    <div v-if="r.dminsttRgnNm" class="text-muted small">
+                      {{ r.dminsttRgnNm }}
+                    </div>
+                  </td>
+                  <td class="nowrap">
+                    {{ r.regionName || '-' }}
+                  </td>
+                  <td class="text-left">
+                    <div>{{ r.corpNm || '-' }}</div>
+                    <div class="text-muted small nowrap">
+                      {{ formatBizno(r.corpBizno) }}
+                    </div>
+                  </td>
+                  <td class="text-right nowrap">
+                    {{ r.amount === null ? '-' : formatNumber(r.amount) }}
+                  </td>
+                  <td class="nowrap">
+                    {{ r.rcptDate || '-' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
           <div v-else class="table-container">
             <!-- 휴대폰: 카드 — 누르면 상세 -->
@@ -259,6 +327,8 @@
       </div>
     </div>
 
+    <MallRequestModal v-if="mallTarget" :row="mallTarget" @close="mallTarget = null" />
+
     <LeadDetailModal
       v-if="detailTarget"
       :lead-id="detailTarget.leadId"
@@ -277,6 +347,7 @@ import SearchDateRange from '~/components/ui/SearchDateRange.vue'
 import LeadKindBadge from '~/components/admin/sales-lead/LeadKindBadge.vue'
 import LeadDetailModal from '~/components/admin/sales-lead/LeadDetailModal.vue'
 import LeadProgressBadge from '~/components/admin/sales-lead/LeadProgressBadge.vue'
+import MallRequestModal from '~/components/admin/sales-lead/MallRequestModal.vue'
 import RegionTreePanel from '~/components/admin/sales/RegionTreePanel.vue'
 import { salesLeadService } from '~/services/sales-lead.service'
 import { agencyService } from '~/services/agency.service'
@@ -299,7 +370,8 @@ import {
   EVENT_DATE_RAW_HINT,
   type SalesLead,
   type SalesLeadRegionTree,
-  type SalesLeadWinnerCount
+  type SalesLeadWinnerCount,
+  type MallRequestRow
 } from '~/types/sales-lead'
 
 interface Props {
@@ -326,6 +398,48 @@ const searchForm = ref({
   progressStatus: '',
   staleOnly: false
 })
+
+// ===== «쇼핑몰 조달» (2026-11-11) — 종류에서 고르면 쇼핑몰 납품요구를 권역별로 =====
+const isMall = computed(() => searchForm.value.leadKind === 'MALL')
+const mallRows = ref<MallRequestRow[]>([])
+/** 목록 위 총금액 — 같은 조건(권역·업체 포함)의 납품요구 금액 합 */
+const mallTotalAmount = ref(0)
+/** 1억 이상은 «12.3억원 (1,234,567,890원)», 그 밖은 원 단위 */
+const formatAmount = (v: number) => v >= 100000000
+  ? `${(v / 100000000).toFixed(1)}억원 (${formatNumber(v)}원)`
+  : `${formatNumber(v)}원`
+const mallTarget = ref<MallRequestRow | null>(null)
+
+/** yyyy-MM-dd 에서 N개월 전 (말일 넘침은 그 달 말일로) */
+const minusMonths = (ymd: string, months: number): string => {
+  const [y, m, d] = ymd.split('-').map(Number)
+  const target = new Date(Date.UTC(y, m - 1 - months, 1))
+  const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate()
+  target.setUTCDate(Math.min(d, last))
+  return target.toISOString().slice(0, 10)
+}
+
+/** 리드 기간(기본 7일)을 쇼핑몰 조달에 들어갈 때 맡겨 두었다가 나오면 되돌린다 */
+let leadPeriod: { fromDate: string, toDate: string } | null = null
+
+/** 종류를 바꾸면 리드 ↔ 쇼핑몰 납품요구가 바뀌므로 업체·권역 선택을 처음으로. 쇼핑몰 조달 접수일 기본 = 최근 6개월 (2026-11-11 사용자 요청) */
+const onKindChange = () => {
+  const f = searchForm.value
+  if (f.leadKind === 'MALL' && !leadPeriod) {
+    leadPeriod = { fromDate: f.fromDate, toDate: f.toDate }
+    f.toDate = today
+    f.fromDate = minusMonths(today, 6)
+  } else if (f.leadKind !== 'MALL' && leadPeriod) {
+    f.fromDate = leadPeriod.fromDate
+    f.toDate = leadPeriod.toDate
+    leadPeriod = null
+  }
+  searchForm.value.winnerBizno = ''
+  selected.value = { kind: 'all' }
+  items.value = []
+  mallRows.value = []
+  search()
+}
 
 const agencies = ref<Agency[]>([])
 const items = ref<SalesLead[]>([])
@@ -354,6 +468,15 @@ const treeData = computed<RegionTreeData | null>(() => tree.value
 /** 검색 조건 (권역·페이지 제외) — 목록과 트리가 같이 쓴다 */
 const filterParams = () => {
   const f = searchForm.value
+  // «쇼핑몰 조달»은 기간(접수일)·검색어·계약업체만 쓴다
+  if (f.leadKind === 'MALL') {
+    return {
+      fromDate: f.fromDate || undefined,
+      toDate: f.toDate || undefined,
+      winnerBizno: f.winnerBizno || undefined,
+      keyword: f.keyword.trim() || undefined
+    }
+  }
   return {
     fromDate: f.fromDate || undefined,
     toDate: f.toDate || undefined,
@@ -370,7 +493,9 @@ const filterParams = () => {
 
 const loadTree = async () => {
   try {
-    tree.value = await salesLeadService.getRegionTree(filterParams())
+    tree.value = isMall.value
+      ? await salesLeadService.getMallRegionTree(filterParams())
+      : await salesLeadService.getRegionTree(filterParams())
     // 대리점 직원은 자기 담당 권역부터 (여러 개면 트리 순서상 첫 번째)
     const mine = tree.value.myRegionIds || []
     if (mine.length > 0 && selected.value.kind === 'all') {
@@ -405,7 +530,9 @@ const winners = ref<SalesLeadWinnerCount[]>([])
 /** 지금 검색 조건(권역 포함)에 있는 업체 — 고른 업체는 서버가 빼고 세므로 다른 업체로 바로 바꿀 수 있다 */
 const loadWinners = async () => {
   try {
-    winners.value = await salesLeadService.getWinners({ ...filterParams(), ...regionParams() })
+    winners.value = isMall.value
+      ? await salesLeadService.getMallCorps({ ...filterParams(), ...regionParams() })
+      : await salesLeadService.getWinners({ ...filterParams(), ...regionParams() })
   } catch (e) {
     console.error('낙찰업체 목록 로드 실패:', e)
   }
@@ -421,6 +548,14 @@ const onWinnerChange = () => {
 const loadPage = async () => {
   loading.value = true
   try {
+    if (isMall.value) {
+      const mres = await salesLeadService.searchMall({ ...filterParams(), ...regionParams(), page: currentPage.value, size: pageSize.value })
+      mallRows.value = mres.content || []
+      mallTotalAmount.value = Number(mres.totalAmount || 0)
+      totalPages.value = mres.totalPages || 0
+      totalElements.value = mres.totalElements || 0
+      return
+    }
     const res = await salesLeadService.search({
       ...filterParams(),
       ...regionParams(),
@@ -506,6 +641,11 @@ onMounted(async () => {
 
 <style scoped>
 /* 낙찰업체 고르기 — 업체명이 길어도 검색 줄이 밀리지 않게 */
+/* 쇼핑몰 조달 총금액 — 건수 옆 */
+.total-amount {
+  margin-left: 0.5rem;
+}
+
 .winner-select {
   max-width: 240px;
 }

@@ -26,7 +26,9 @@ export const LEAD_KIND_FILTER_OPTIONS: { value: string, label: string }[] = [
   { value: 'DESIGN', label: '설계' },
   { value: 'CONSTRUCTION', label: '공사' },
   { value: 'OTHER', label: '기타' },
-  { value: 'ALL', label: '전체' }
+  { value: 'ALL', label: '전체' },
+  // 공모·낙찰이 아니라 조달 영업 현황과 같은 쇼핑몰 납품요구(기포단열재)를 권역별로 본다 (2026-11-11)
+  { value: 'MALL', label: '쇼핑몰 조달' }
 ]
 
 /** 수집 출처 */
@@ -566,4 +568,52 @@ export interface ServerPage<T> {
   totalPages: number
   page: number
   size: number
+}
+
+// ============================================
+// «쇼핑몰 조달» (2026-11-11) — 종류 «쇼핑몰 조달»을 고르면 쇼핑몰 납품요구를 권역별로 본다
+// ============================================
+
+/** 쇼핑몰 납품요구 1건 (수집 품명 품목을 합친 것) */
+export interface MallRequestRow {
+  dlvrReqNo: string
+  /** 접수일 (00차) */
+  rcptDate: string | null
+  dlvrReqNm: string | null
+  dminsttNm: string | null
+  dminsttRgnNm: string | null
+  /** 영업 권역 */
+  regionName: string | null
+  /** 계약업체 (= 제조사) */
+  corpNm: string | null
+  corpBizno: string | null
+  amount: number | null
+  itemCount: number
+  dtilPrdctNames: string | null
+  chgOrd: number | null
+}
+
+/** 납품요구 품목 한 줄 */
+export interface MallRequestItem {
+  dlvrReqNo: string
+  prdctSno: number
+  chgOrd: number | null
+  firstRcptDate: string | null
+  lastRcptDate: string | null
+  fnlYn: string | null
+  prdctClsfcNm: string | null
+  dtilPrdctClsfcNm: string | null
+  prdctIdntNm: string | null
+  uprc: number | null
+  unit: string | null
+  qty: number | null
+  amt: number | null
+  dminsttNm: string | null
+  dminsttDivNm: string | null
+  dminsttRgnNm: string | null
+  corpNm: string | null
+  corpBizno: string | null
+  cntrctNo: string | null
+  cntrctStleNm: string | null
+  dlvrReqNm: string | null
 }
