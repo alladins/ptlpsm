@@ -165,9 +165,8 @@ export const salesLeadService = {
    * 과거 수집 — 시작일~종료일(KST, yyyy-MM-dd)의 낙찰·계약만 받는다 (입찰공고 보강 없음)
    * 기간 제약(최대 92일·오늘까지·3년 전까지)을 어기면 400 + 이유
    */
-  startBackfill (fromDate: string, toDate: string, goodsOnly = false): Promise<SalesCollectStatus> {
-    // goodsOnly: 물품 낙찰만 (7일·품명당 1호출이라 92일 제한 없음, 2026-11-10)
-    const query = new URLSearchParams({ fromDate, toDate, ...(goodsOnly ? { goodsOnly: 'true' } : {}) }).toString()
+  startBackfill (fromDate: string, toDate: string): Promise<SalesCollectStatus> {
+    const query = new URLSearchParams({ fromDate, toDate }).toString()
     return apiClient.post<SalesCollectStatus>(`${BASE}/collect?${query}`)
   },
 
