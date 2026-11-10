@@ -90,7 +90,7 @@
           </div>
           <div class="head-meta">
             <span>받는 사람 문자 <strong>{{ group.smsRecipientCount || 0 }}</strong> · 메일 <strong>{{ group.emailRecipientCount || 0 }}</strong></span>
-            <span>설계 <strong>{{ group.designCount }}</strong> · 공사 <strong>{{ group.constructionCount }}</strong></span>
+            <span>설계 <strong>{{ group.designCount }}</strong> · 공사 <strong>{{ group.constructionCount }}</strong> · 물품 <strong>{{ group.goodsCount || 0 }}</strong></span>
             <span v-if="(group.pendingCount || 0) > 0" class="pending-count">미발송 <strong>{{ group.pendingCount }}</strong>건</span>
             <!-- 확인 지연 = 미확인으로 7일 넘은 리드 (10월 2일 이후 받은 것부터) -->
             <span v-if="(group.staleCount || 0) > 0" class="stale-count">

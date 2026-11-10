@@ -1,5 +1,5 @@
 <!--
-  영업 리드 종류 배지 — 건축설계 보라 / 건축공사 파랑 / 기타 회색
+  영업 리드 종류 배지 — 건축설계 보라 / 건축공사 파랑 / 물품 주황 / 기타 회색
   - small: 사업명 옆에 붙이는 작은 크기 (목록에서 종류 열을 뺀 대신)
 -->
 <template>
@@ -33,6 +33,12 @@ defineProps<{ kind?: string | null, small?: boolean }>()
   background: #dbeafe;
   color: #1e40af;
   border: 1px solid #93c5fd;
+}
+
+.kind-badge.kind-goods {
+  background: #ffedd5;
+  color: #9a3412;
+  border: 1px solid #fdba74;
 }
 
 .kind-badge.kind-other {

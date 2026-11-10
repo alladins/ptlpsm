@@ -13,18 +13,20 @@ import type { ResolveStatus } from '~/types/agency'
 // ============================================
 
 /** 리드 종류 */
-export type LeadKind = 'DESIGN' | 'CONSTRUCTION' | 'OTHER'
+export type LeadKind = 'DESIGN' | 'CONSTRUCTION' | 'GOODS' | 'OTHER'
 export const LEAD_KIND_LABELS: Record<LeadKind, string> = {
   DESIGN: '건축설계',
   CONSTRUCTION: '건축공사',
+  GOODS: '물품',
   OTHER: '기타'
 }
 
-/** 목록 «종류» 필터 — '' 는 서버 기본값(설계+공사) */
+/** 목록 «종류» 필터 — '' 는 서버 기본값(설계+공사+물품). 물품 = 기포단열재 등 세부품명번호로 받은 물품 낙찰 (2026-11-10) */
 export const LEAD_KIND_FILTER_OPTIONS: { value: string, label: string }[] = [
-  { value: '', label: '설계+공사' },
+  { value: '', label: '설계+공사+물품' },
   { value: 'DESIGN', label: '설계' },
   { value: 'CONSTRUCTION', label: '공사' },
+  { value: 'GOODS', label: '물품' },
   { value: 'OTHER', label: '기타' },
   { value: 'ALL', label: '전체' }
 ]
@@ -48,10 +50,11 @@ export const LEAD_STAGE_FILTER_OPTIONS: { value: string, label: string }[] = [
 ]
 
 /** 업무 구분 */
-export type LeadBizType = 'SERVC' | 'CNSTWK'
+export type LeadBizType = 'SERVC' | 'CNSTWK' | 'THNG'
 export const LEAD_BIZ_TYPE_LABELS: Record<LeadBizType, string> = {
   SERVC: '용역',
-  CNSTWK: '공사'
+  CNSTWK: '공사',
+  THNG: '물품'
 }
 
 /** 입찰공고 보강 여부 */
@@ -59,13 +62,14 @@ export const LEAD_ENRICHED_LABELS: Record<string, string> = {
   Y: '보강됨',
   E: '보강 실패',
   N: '미보강',
-  S: '보강 대상 아님 (공고명상 건축 아님)'
+  S: '보강 대상 아님 (공고명상 건축 아님·물품)'
 }
 
 /** 수집 작업 */
 export const COLLECT_JOB_LABELS: Record<string, string> = {
   AWARD_SERVC: '낙찰(용역)',
   AWARD_CNSTWK: '낙찰(공사)',
+  AWARD_THNG: '낙찰(물품)',
   NOTICE_ENRICH: '입찰공고 보강',
   CONTRACT_SERVC: '계약(수의)',
   POST_PROCESS: '후처리(판별·설계사무소·담당)',
@@ -179,7 +183,7 @@ export function leadProgressOptions (kind?: LeadKind | null, current?: string | 
   return LEAD_PROGRESS_ORDER.filter((s) => {
     if (s === current) { return true }
     if (s === LEAD_PROGRESS.SPEC_IN) { return kind === 'DESIGN' }
-    if (s === LEAD_PROGRESS.PROPOSAL) { return kind === 'CONSTRUCTION' }
+    if (s === LEAD_PROGRESS.PROPOSAL) { return kind === 'CONSTRUCTION' || kind === 'GOODS' }
     return true
   })
 }
@@ -391,6 +395,8 @@ export interface LeadDigestGroup {
   recipientCount: number
   designCount: number
   constructionCount: number
+  /** 물품 낙찰 수 */
+  goodsCount?: number
   /** 이 묶음(대리점)의 방치 리드 수 */
   staleCount?: number | null
   /** 문자 받을 사람 (수신 켬 + 휴대폰 있음) */

@@ -73,6 +73,10 @@
             placeholder="시작일 ~ 종료일"
             class="backfill-range"
           />
+          <label class="goods-only">
+            <input v-model="backfillGoodsOnly" type="checkbox">
+            물품만 (기간 제한 없음)
+          </label>
           <GuardedButton
             type="button"
             class="btn-action btn-secondary"
@@ -95,6 +99,7 @@
           <li>새로 받은 리드의 <b>첫 수집일은 낙찰일·계약일</b>로 기록됩니다 — 아침 요약에 몰리지 않고 목록에서 과거 날짜로 보입니다. 이미 받은 리드의 첫 수집일은 바뀌지 않습니다.</li>
           <li>담당 대리점은 과거 날짜가 아니라 <b>받은 날(오늘)의 담당 구역</b>으로 판정합니다.</li>
           <li>1회 호출 상한에 걸리면 기록에 «건너뜀»과 <b>다시 시작할 날짜</b>가 남습니다. 그 날짜를 시작일로 다시 실행하세요.</li>
+          <li><b>물품만</b>을 켜면 물품 낙찰(분류 키워드 «물품 세부품명번호», 기본 기포단열재 2종)만 받습니다. 7일·품명당 1회 호출이라 몇 년치도 한 번에 받을 수 있습니다(1년 약 100회, 2024년부터 지금까지 약 300회 — 하루 한도 1,000회를 개발·운영이 함께 씀).</li>
         </ul>
         <template #note>
           시작일은 {{ status?.backfillMinDate || '3년 전' }} 이후, 종료일은 오늘까지만 지정할 수 있습니다.
@@ -273,6 +278,8 @@ const collectBlockedReason = computed(() => {
 /** 시작일·종료일 (yyyy-MM-dd, KST) — 비워 두고 사용자가 고른다 */
 const backfillFrom = ref('')
 const backfillTo = ref('')
+/** 물품 낙찰만 과거 수집 — 92일 제한 없음 (2026-11-10) */
+const backfillGoodsOnly = ref(false)
 const maxBackfillDays = computed(() => props.status?.backfillMaxDays || 92)
 
 /** yyyy-MM-dd 두 날짜 사이 일수 (양 끝 포함) — 시간대 영향 없게 UTC 로 계산 */
@@ -289,7 +296,7 @@ const backfillRangeProblem = computed(() => {
   }
   const days = daysInclusive(backfillFrom.value, backfillTo.value)
   if (days < 1) { return '시작일이 종료일보다 늦습니다. 기간을 다시 고르세요.' }
-  if (days > maxBackfillDays.value) {
+  if (!backfillGoodsOnly.value && days > maxBackfillDays.value) {
     return `한 번에 최대 ${maxBackfillDays.value}일까지입니다 (지금 ${days}일). 분기씩 나눠 고르세요.`
   }
   const min = props.status?.backfillMinDate
@@ -306,12 +313,13 @@ const startBackfill = async () => {
   const from = backfillFrom.value
   const to = backfillTo.value
   const days = daysInclusive(from, to)
-  if (!confirm(`${from} ~ ${to} (${days}일) 낙찰·계약을 과거 수집합니다.\n입찰공고 보강은 하지 않습니다. 진행할까요?`)) {
+  const what = backfillGoodsOnly.value ? '물품 낙찰' : '낙찰·계약'
+  if (!confirm(`${from} ~ ${to} (${days}일) ${what}을 과거 수집합니다.\n입찰공고 보강은 하지 않습니다. 진행할까요?`)) {
     return
   }
   starting.value = true
   try {
-    const next = await salesLeadService.startBackfill(from, to)
+    const next = await salesLeadService.startBackfill(from, to, backfillGoodsOnly.value)
     emit('status-change', next)
     await loadRuns(true)
     startPolling()
@@ -548,6 +556,15 @@ onBeforeUnmount(stopPolling)
   margin-top: 0;
   padding-left: 1.5rem;
   border-left: 1px solid #e2e8f0;
+}
+
+.goods-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  color: #475569;
+  white-space: nowrap;
 }
 
 .backfill-guide {
