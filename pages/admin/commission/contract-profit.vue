@@ -73,7 +73,7 @@
       <!-- 합계 카드 -->
       <div class="kpi-grid">
         <div class="kpi">
-          <span class="kpi-label">계약</span>
+          <span class="kpi-label">납품완료 계약</span>
           <span class="kpi-value">{{ list.contractCount }}건</span>
           <span class="kpi-sub">계약금액 {{ won(list.contractAmount) }}</span>
         </div>
@@ -158,7 +158,7 @@
           </tbody>
           <tfoot>
             <tr>
-              <td class="al">합계 {{ list.contractCount }}건</td>
+              <td class="al">납품완료 {{ list.contractCount }}건 합계</td>
               <td />
               <td class="ar">{{ num(list.shippedAmount) }}</td>
               <td class="ar">{{ num(list.baseAmount) }}</td>
