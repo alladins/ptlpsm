@@ -4,17 +4,19 @@
       title="계약별 수익 현황"
       icon="chart"
       icon-color="green"
-      description="납품완료 계약마다 실제 받은 돈에서 원가·운임·수수료·비용을 빼 수익과 수익률을 계산합니다."
+      description="납품완료 계약마다 출하 금액에서 원가·운임·수수료·비용을 빼 이익과 이익률을 계산하고, 수금 여부를 함께 보여 줍니다."
     />
 
-    <GuideNotice summary="받은 돈(실수령) ÷ 1.1 에서 원가·운임·수수료·비용을 뺀 것이 수익입니다. 볼 때마다 새로 계산합니다." tone="info">
+    <GuideNotice summary="공급가(출하 금액 ÷ 1.1)에서 원가·운임·수수료·비용을 뺀 것이 이익입니다. 돈을 받았는지는 «수금» 열에 따로 표시합니다." tone="info">
       <ul class="guide-list">
-        <li><b>받은 돈</b>: 선금 지급액 + 기성·잔금 «지급완료» 실수령액 (납품관리 › 기성청구 화면의 수금 기록과 같습니다).</li>
+        <li><b>대상</b>: 납품완료 계약만 봅니다.</li>
+        <li><b>출하 금액</b>: 그 계약 출하 품목 금액의 합(부가세 포함). 이익 계산의 기준입니다.</li>
         <li><b>원가</b>: 그 계약 출하분의 출고 원가(수익배분 대시보드와 같은 계산). 원가가 0원인 리드파워 자체 재고는 0원으로 봅니다.</li>
         <li><b>운임</b>: 출하별 운송비(리드파워 부담 + 제조사에 지급).</li>
-        <li><b>영업·리드파워·인증관리·유지보수</b>: 수익 기준액 × 커미션율 설정 비율(마지막 출하일이 속한 정산기간 구간). 리드파워 수수료를 주지 않은 계약은 상세에서 «미지급» 으로 바꿉니다.</li>
+        <li><b>영업·리드파워·인증관리·유지보수</b>: 출하 금액(부가세 포함) × 커미션율 설정 비율. 비율 구간(50억 등)도 부가세 포함 매출로 정합니다(마지막 출하일이 속한 정산기간). 리드파워 수수료를 주지 않은 계약은 상세에서 «미지급» 으로 바꾸면 그 금액은 빼지 않고 이익에 남습니다.</li>
         <li><b>선금보증·하자보증·기타비용</b>: 시스템에 없는 비용이라 계약 상세에서 직접 입력합니다.</li>
-        <li><b>확인 필요</b>: 받은 돈이 계약금액과 다르거나 수금 기록이 없는 계약입니다. 기성청구 화면에서 수금 기록을 확인하세요.</li>
+        <li><b>수금</b>: 선금 지급액 + 기성·잔금 «지급완료» 실수령액을 계약금액(고객에게 청구하는 금액)과 비교해 수금완료 · 일부 수금 · 미수금으로 표시합니다(납품관리 › 기성청구 화면의 수금 기록과 같습니다). 이익 계산에는 쓰지 않습니다.</li>
+        <li><b>확인 필요</b>: 출하 금액이 계약금액과 1% 이상 다르거나, 계약금액보다 많이 받은 계약입니다. 몇만 원 차이는 단가 끝자리·할인 때문이라 표시하지 않습니다.</li>
       </ul>
     </GuideNotice>
 
@@ -42,9 +44,9 @@
         <div class="filter-group">
           <label>정렬</label>
           <select v-model="sortKey" class="form-select">
-            <option value="rateAsc">수익률 낮은 순</option>
-            <option value="rateDesc">수익률 높은 순</option>
-            <option value="profitDesc">수익 큰 순</option>
+            <option value="rateAsc">이익률 낮은 순</option>
+            <option value="rateDesc">이익률 높은 순</option>
+            <option value="profitDesc">이익 큰 순</option>
             <option value="shipDesc">최근 출하 순</option>
           </select>
         </div>
@@ -76,24 +78,29 @@
           <span class="kpi-sub">계약금액 {{ won(list.contractAmount) }}</span>
         </div>
         <div class="kpi">
-          <span class="kpi-label">받은 돈</span>
-          <span class="kpi-value">{{ won(list.receivedAmount) }}</span>
-          <span class="kpi-sub">수익 기준액(÷1.1) {{ won(list.baseAmount) }}</span>
+          <span class="kpi-label">출하 금액</span>
+          <span class="kpi-value">{{ won(list.shippedAmount) }}</span>
+          <span class="kpi-sub">공급가(÷1.1) {{ won(list.baseAmount) }}</span>
         </div>
         <div class="kpi" :class="list.profit < 0 ? 'neg' : 'pos'">
-          <span class="kpi-label">수익 합계</span>
+          <span class="kpi-label">이익 합계</span>
           <span class="kpi-value">{{ won(list.profit) }}</span>
-          <span class="kpi-sub">수익률 {{ pct(list.profitRate) }}</span>
+          <span class="kpi-sub">이익률 {{ pct(list.profitRate) }}</span>
         </div>
         <div class="kpi" :class="{ warn: list.lossCount > 0 }">
           <span class="kpi-label">적자 계약</span>
           <span class="kpi-value">{{ list.lossCount }}건</span>
-          <span class="kpi-sub">수익이 0원 미만</span>
+          <span class="kpi-sub">이익이 0원 미만</span>
+        </div>
+        <div class="kpi" :class="{ warn: list.unpaidCount > 0 }">
+          <span class="kpi-label">미수 계약</span>
+          <span class="kpi-value">{{ list.unpaidCount }}건</span>
+          <span class="kpi-sub">받은 돈 {{ won(list.receivedAmount) }} · 미수 {{ won(list.unreceivedAmount) }}</span>
         </div>
         <div class="kpi" :class="{ warn: list.flaggedCount > 0 }">
           <span class="kpi-label">확인 필요</span>
           <span class="kpi-value">{{ list.flaggedCount }}건</span>
-          <span class="kpi-sub">미수·수금 기록 없음</span>
+          <span class="kpi-sub">출하 금액·계약금액 1% 이상 차이 등</span>
         </div>
       </div>
 
@@ -108,13 +115,14 @@
             <tr>
               <th class="al">계약</th>
               <th>마지막 출하</th>
-              <th class="ar">받은 돈</th>
-              <th class="ar">수익 기준액</th>
+              <th class="ar">출하 금액</th>
+              <th class="ar">공급가(÷1.1)</th>
               <th class="ar">원가</th>
               <th class="ar">운임</th>
               <th class="ar">수수료·비용</th>
-              <th class="ar">수익</th>
-              <th class="rate-col">수익률</th>
+              <th class="ar">이익</th>
+              <th class="rate-col">이익률</th>
+              <th>수금</th>
               <th>확인</th>
             </tr>
           </thead>
@@ -126,7 +134,7 @@
                 <div class="sub">{{ r.client }}</div>
               </td>
               <td>{{ r.lastShipmentDate || '-' }}<div class="sub">출하 {{ r.shipmentCount }}회</div></td>
-              <td class="ar">{{ num(r.receivedAmount) }}</td>
+              <td class="ar">{{ num(r.shippedAmount) }}</td>
               <td class="ar">{{ num(r.baseAmount) }}</td>
               <td class="ar">{{ num(r.goodsCost) }}</td>
               <td class="ar">{{ num(r.shippingCost) }}</td>
@@ -139,6 +147,10 @@
                 </div>
               </td>
               <td>
+                <span class="pay-badge" :class="payClass(r.collectionStatus)">{{ COLLECTION_STATUS_LABELS[r.collectionStatus] }}</span>
+                <div v-if="r.collectionStatus !== 'PAID'" class="sub">미수 {{ num(r.unreceivedAmount) }}</div>
+              </td>
+              <td>
                 <span v-for="f in r.flags" :key="f" class="flag">{{ flagLabel(f, r) }}</span>
                 <span v-if="r.lpFeeExcluded" class="tag">LP 미지급</span>
               </td>
@@ -148,13 +160,14 @@
             <tr>
               <td class="al">합계 {{ list.contractCount }}건</td>
               <td />
-              <td class="ar">{{ num(list.receivedAmount) }}</td>
+              <td class="ar">{{ num(list.shippedAmount) }}</td>
               <td class="ar">{{ num(list.baseAmount) }}</td>
               <td class="ar">{{ num(sumOf('goodsCost')) }}</td>
               <td class="ar">{{ num(sumOf('shippingCost')) }}</td>
               <td class="ar">{{ num(totalFees) }}</td>
               <td class="ar" :class="{ neg: list.profit < 0 }">{{ num(list.profit) }}</td>
               <td class="rate-col">{{ pct(list.profitRate) }}</td>
+              <td><span v-if="list.unreceivedAmount" class="sub">미수 {{ num(list.unreceivedAmount) }}</span></td>
               <td />
             </tr>
           </tfoot>
@@ -169,8 +182,12 @@
             <span class="rate-text" :class="{ neg: r.profit < 0 }">{{ pct(r.profitRate) }}</span>
           </div>
           <div class="name">{{ r.projectName }}</div>
-          <div class="rc-line"><span>받은 돈</span><b>{{ won(r.receivedAmount) }}</b></div>
-          <div class="rc-line"><span>수익</span><b :class="{ neg: r.profit < 0 }">{{ won(r.profit) }}</b></div>
+          <div class="rc-line"><span>출하 금액</span><b>{{ won(r.shippedAmount) }}</b></div>
+          <div class="rc-line"><span>이익</span><b :class="{ neg: r.profit < 0 }">{{ won(r.profit) }}</b></div>
+          <div class="rc-line">
+            <span>수금</span>
+            <b><span class="pay-badge" :class="payClass(r.collectionStatus)">{{ COLLECTION_STATUS_LABELS[r.collectionStatus] }}</span><template v-if="r.collectionStatus !== 'PAID'"> 미수 {{ won(r.unreceivedAmount) }}</template></b>
+          </div>
           <div v-if="r.flags.length || r.lpFeeExcluded" class="rc-flags">
             <span v-for="f in r.flags" :key="f" class="flag">{{ flagLabel(f, r) }}</span>
             <span v-if="r.lpFeeExcluded" class="tag">LP 미지급</span>
@@ -207,22 +224,28 @@
           </div>
 
           <div v-else-if="detail" class="dm-body">
-            <!-- 왼쪽: 수익 계산서 + 입력 -->
+            <!-- 왼쪽: 이익 계산서 + 입력 -->
             <section class="statement">
-              <h4>수익 계산서</h4>
+              <h4>이익 계산서</h4>
               <div v-if="detail.summary.flags.length" class="warn-line">
                 <i class="fas fa-exclamation-circle" />
                 {{ detail.summary.flags.map(f => flagLabel(f, detail!.summary)).join(' · ') }}
-                — 계약금액 {{ won(detail.summary.contractAmount) }}, 받은 돈 {{ won(detail.summary.receivedAmount) }}
+                — 계약금액 {{ won(detail.summary.contractAmount) }}, 출하 금액 {{ won(detail.summary.shippedAmount) }}, 받은 돈 {{ won(detail.summary.receivedAmount) }}
+              </div>
+              <div class="pay-line">
+                <span class="pay-badge" :class="payClass(detail.summary.collectionStatus)">{{ COLLECTION_STATUS_LABELS[detail.summary.collectionStatus] }}</span>
+                받은 돈 <b>{{ won(detail.summary.receivedAmount) }}</b>
+                <template v-if="detail.summary.unreceivedAmount"> · 미수 <b class="neg">{{ won(detail.summary.unreceivedAmount) }}</b></template>
+                <span class="sub">(계약금액 대비 · 이익 계산에는 쓰지 않음)</span>
               </div>
               <table class="st-table">
                 <tbody>
                   <tr>
-                    <td>받은 돈 (부가세 포함)</td>
-                    <td class="ar">{{ num(detail.summary.receivedAmount) }}</td>
+                    <td>출하 금액 (부가세 포함)</td>
+                    <td class="ar">{{ num(detail.summary.shippedAmount) }}</td>
                   </tr>
                   <tr class="key">
-                    <td>수익 기준액 (÷ 1.1)</td>
+                    <td>공급가 (출하 금액 ÷ 1.1)</td>
                     <td class="ar">{{ num(detail.summary.baseAmount) }}</td>
                   </tr>
                   <tr>
@@ -241,19 +264,19 @@
                     <td class="ar">{{ num(detail.summary.shippingCost) }}</td>
                   </tr>
                   <tr>
-                    <td>− 영업 수수료 ({{ rateText(detail.summary.salesRate) }})</td>
+                    <td>− 영업 수수료 (출하 금액 × {{ rateText(detail.summary.salesRate) }})</td>
                     <td class="ar">{{ num(detail.summary.salesFee) }}</td>
                   </tr>
                   <tr>
-                    <td>− 리드파워 수수료 ({{ detail.summary.lpFeeExcluded ? '미지급' : rateText(detail.summary.ceoRate) }})</td>
+                    <td>− 리드파워 수수료 ({{ detail.summary.lpFeeExcluded ? '미지급' : '출하 금액 × ' + rateText(detail.summary.ceoRate) }})</td>
                     <td class="ar">{{ num(detail.summary.lpFee) }}</td>
                   </tr>
                   <tr>
-                    <td>− 인증관리 ({{ rateText(detail.summary.certificationRate) }})</td>
+                    <td>− 인증관리 (출하 금액 × {{ rateText(detail.summary.certificationRate) }})</td>
                     <td class="ar">{{ num(detail.summary.certificationFee) }}</td>
                   </tr>
                   <tr>
-                    <td>− 유지보수 ({{ rateText(detail.summary.maintenanceRate) }})</td>
+                    <td>− 유지보수 (출하 금액 × {{ rateText(detail.summary.maintenanceRate) }})</td>
                     <td class="ar">{{ num(detail.summary.maintenanceFee) }}</td>
                   </tr>
                   <tr>
@@ -265,11 +288,11 @@
                     <td class="ar">{{ num(detail.summary.otherCost) }}</td>
                   </tr>
                   <tr class="total" :class="{ neg: detail.summary.profit < 0 }">
-                    <td>수익</td>
+                    <td>이익</td>
                     <td class="ar">{{ num(detail.summary.profit) }}</td>
                   </tr>
                   <tr class="total" :class="{ neg: detail.summary.profit < 0 }">
-                    <td>수익률</td>
+                    <td>이익률</td>
                     <td class="ar">{{ pct(detail.summary.profitRate) }}</td>
                   </tr>
                 </tbody>
@@ -308,7 +331,7 @@
 
             <!-- 오른쪽: 근거 -->
             <section class="evidence">
-              <h4>받은 돈</h4>
+              <h4>받은 돈 (수금 기록)</h4>
               <table class="ev-table">
                 <thead><tr><th>구분</th><th>수금일</th><th class="ar">청구</th><th class="ar">선금공제</th><th class="ar">실수령</th></tr></thead>
                 <tbody>
@@ -336,9 +359,9 @@
                 </tbody>
               </table>
 
-              <h4>출하별 원가·운임</h4>
+              <h4>출하별 금액·원가·운임</h4>
               <table class="ev-table">
-                <thead><tr><th>출하일</th><th class="al">제조사</th><th class="ar">원가</th><th class="ar">운임</th></tr></thead>
+                <thead><tr><th>출하일</th><th class="al">제조사</th><th class="ar">출하 금액</th><th class="ar">원가</th><th class="ar">운임</th></tr></thead>
                 <tbody>
                   <template v-for="s in detail.shipments" :key="'sh' + s.shipmentId">
                     <tr class="clickable" @click="toggleShipment(s.shipmentId)">
@@ -347,11 +370,12 @@
                         {{ s.shipmentDate || '-' }}
                       </td>
                       <td class="al">{{ s.oemName || '-' }}</td>
+                      <td class="ar">{{ num(s.shipmentAmount) }}</td>
                       <td class="ar">{{ num(s.goodsCost) }}</td>
                       <td class="ar">{{ num(s.shippingCost) }}<div v-if="s.shippingCost" class="sub">{{ shipTypeLabel(s.shippingCostType) }}</div></td>
                     </tr>
                     <tr v-if="openShipments.has(s.shipmentId)" class="lot-row">
-                      <td colspan="4">
+                      <td colspan="5">
                         <div v-for="(l, i) in s.lots" :key="i" class="lot-line">
                           {{ l.skuName || l.skuId }} · {{ l.producerName || '-' }}{{ l.poNo ? ' (' + l.poNo + ')' : '' }}
                           · {{ num(l.quantity) }}㎡ × {{ num(l.unitCost) }} = <b>{{ num(l.amount) }}</b>
@@ -382,7 +406,9 @@ import {
   type ContractProfitRow,
   type ContractProfitDetail,
   type ContractProfitPayment,
-  type ContractProfitFlag
+  type ContractProfitFlag,
+  type CollectionStatus,
+  COLLECTION_STATUS_LABELS
 } from '~/services/contract-profit.service'
 import { formatDateTime } from '~/utils/format'
 import { usePermissionStore } from '~/stores/permission'
@@ -452,11 +478,11 @@ const pct = (v: number | null | undefined) => (v === null || v === undefined) ? 
 const rateText = (v: number | null | undefined) => (v === null || v === undefined) ? '-' : `${Number(v)}%`
 const barWidth = (v: number | null) => `${Math.min(100, Math.abs(Number(v || 0)) * 3)}%`
 
-function flagLabel (f: ContractProfitFlag, r: ContractProfitRow): string {
-  if (f === 'NO_PAYMENT') { return '수금 기록 없음' }
-  if (f === 'UNRECEIVED') { return `미수 ${num(r.unreceivedAmount)}` }
+function flagLabel (f: ContractProfitFlag, _r: ContractProfitRow): string {
+  if (f === 'SHIPPED_DIFF') { return '출하 금액이 계약금액과 1% 이상 다름' }
   return '계약금액보다 많이 받음'
 }
+const payClass = (s: CollectionStatus) => s === 'PAID' ? 'paid' : s === 'PARTIAL' ? 'partial' : 'unpaid'
 function payLabel (p: ContractProfitPayment): string {
   if (p.paymentType === 'ADVANCE') { return '선금' }
   if (p.paymentType === 'BALANCE') { return '잔금' }
@@ -601,6 +627,13 @@ onMounted(loadData)
 .rate-text { font-weight: 700; font-variant-numeric: tabular-nums; }
 .flag { display: inline-block; margin: 1px; padding: 1px 6px; border-radius: 4px; background: #fef3c7; color: #92400e; font-size: 0.72rem; font-weight: 700; }
 .tag { display: inline-block; margin: 1px; padding: 1px 6px; border-radius: 4px; background: #e2e8f0; color: #475569; font-size: 0.72rem; }
+/* 수금 상태 — 이익 계산과 별개로 돈을 받았는지만 */
+.pay-badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.pay-badge.paid { background: #dcfce7; color: #166534; }
+.pay-badge.partial { background: #fef3c7; color: #92400e; }
+.pay-badge.unpaid { background: #fee2e2; color: #b91c1c; }
+.pay-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.84rem; margin-bottom: 0.5rem; }
+.pay-line .neg { color: #b91c1c; }
 
 .card-list { display: none; flex-direction: column; gap: 0.6rem; }
 .row-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.8rem; cursor: pointer; }

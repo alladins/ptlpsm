@@ -1,14 +1,23 @@
 /**
  * 계약별 수익 현황 서비스 (2026-11-09) — 커미션관리 › 계약별 수익 현황
  *
- * 납품완료 계약별: 받은 돈(실수령) ÷ 1.1 − 원가 − 운임 − 수수료(커미션율 설정) − 입력 비용 = 수익
+ * 납품완료 계약별: 출하 금액 ÷ 1.1 − 원가 − 운임 − 수수료(출하 금액 × 커미션율 설정) − 입력 비용 = 이익
+ * 받은 돈은 수금 상태(수금완료·일부 수금·미수금)로만 표시 (2026-11-10)
  * 설계: docs/PLAN_계약별수익현황_20261109.md
  */
 import { getApiBaseUrl } from './api/config'
 import { getAuthHeaders } from './api'
 import { httpError } from '~/utils/apiError'
 
-export type ContractProfitFlag = 'NO_PAYMENT' | 'UNRECEIVED' | 'OVER_RECEIVED'
+export type ContractProfitFlag = 'SHIPPED_DIFF' | 'OVER_RECEIVED'
+
+/** 수금 상태 — 계약금액(청구 금액) 대비 받은 돈 */
+export type CollectionStatus = 'PAID' | 'PARTIAL' | 'UNPAID'
+export const COLLECTION_STATUS_LABELS: Record<CollectionStatus, string> = {
+  PAID: '수금완료',
+  PARTIAL: '일부 수금',
+  UNPAID: '미수금'
+}
 
 export interface ContractProfitRow {
   orderId: number
@@ -22,8 +31,11 @@ export interface ContractProfitRow {
   lastPaymentDate: string | null
   shipmentCount: number
   contractAmount: number
+  /** 출하 금액(부가세 포함) — 이익 계산 기준 */
+  shippedAmount: number
   receivedAmount: number
   unreceivedAmount: number
+  collectionStatus: CollectionStatus
   baseAmount: number
   advanceGuaranteeFee: number
   goodsCost: number
@@ -52,7 +64,11 @@ export interface ContractProfitRow {
 export interface ContractProfitList {
   contractCount: number
   contractAmount: number
+  /** 출하 금액(부가세 포함) — 이익 계산 기준 */
+  shippedAmount: number
   receivedAmount: number
+  unreceivedAmount: number
+  unpaidCount: number
   baseAmount: number
   totalDeduction: number
   profit: number
@@ -97,6 +113,7 @@ export interface ContractProfitShipment {
   shipmentNo: string | null
   shipmentDate: string | null
   oemName: string | null
+  shipmentAmount: number
   goodsCost: number
   shippingCost: number
   shippingCostType: string | null
