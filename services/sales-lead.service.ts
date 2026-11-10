@@ -24,7 +24,8 @@ import type {
   SalesLead,
   SalesLeadPage,
   SalesLeadRegionTree,
-  SalesLeadSearchParams
+  SalesLeadSearchParams,
+  SalesLeadWinnerCount
 } from '~/types/sales-lead'
 
 const BASE = '/admin/sales-leads'
@@ -38,6 +39,11 @@ export const salesLeadService = {
   /** 권역 트리 — 목록과 같은 검색 조건(권역 선택·페이지 제외)의 권역별 수 */
   getRegionTree (params: Omit<SalesLeadSearchParams, 'page' | 'size' | 'regionId' | 'unassigned' | 'unresolved'>): Promise<SalesLeadRegionTree> {
     return apiClient.get<SalesLeadRegionTree>(`${BASE}/region-tree`, { ...params })
+  },
+
+  /** 낙찰업체 고르기 목록 — 같은 검색 조건(권역 포함)의 업체별 수·금액. 고른 업체(winnerBizno)는 무시하고 센다 */
+  getWinners (params: Omit<SalesLeadSearchParams, 'page' | 'size'>): Promise<SalesLeadWinnerCount[]> {
+    return apiClient.get<SalesLeadWinnerCount[]>(`${BASE}/winners`, { ...params })
   },
 
   /** 상세 (원천 응답 rawJson 포함) */

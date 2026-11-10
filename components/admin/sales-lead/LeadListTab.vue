@@ -35,14 +35,18 @@
             </option>
           </select>
         </div>
+        <!-- 낙찰업체 — 지금 검색 결과에 있는 업체만, 건수 많은 순 (2026-11-10, «판정 상태» 자리) -->
         <div class="search-item">
-          <label>판정 상태:</label>
-          <select v-model="searchForm.resolveStatus" class="status-select" @change="search">
+          <label>낙찰업체:</label>
+          <select v-model="searchForm.winnerBizno" class="status-select winner-select" @change="onWinnerChange">
             <option value="">
-              전체
+              전체 ({{ winners.length }}곳)
             </option>
-            <option v-for="(label, code) in RESOLVE_STATUS_LABELS" :key="code" :value="code">
-              {{ label }}
+            <option v-if="searchForm.winnerBizno && !winners.some(w => w.winnerBizno === searchForm.winnerBizno)" :value="searchForm.winnerBizno">
+              {{ formatBizno(searchForm.winnerBizno) }}
+            </option>
+            <option v-for="w in winners" :key="w.winnerBizno" :value="w.winnerBizno">
+              {{ w.winnerNm || formatBizno(w.winnerBizno) }} ({{ w.leadCount }}건)
             </option>
           </select>
         </div>
@@ -279,7 +283,6 @@ import { agencyService } from '~/services/agency.service'
 import { formatNumber } from '~/utils/format'
 import { toApiError } from '~/utils/api-error'
 import {
-  RESOLVE_STATUS_LABELS,
   todayKst,
   type Agency,
   type RegionTreeData,
@@ -295,7 +298,8 @@ import {
   jointLabel,
   EVENT_DATE_RAW_HINT,
   type SalesLead,
-  type SalesLeadRegionTree
+  type SalesLeadRegionTree,
+  type SalesLeadWinnerCount
 } from '~/types/sales-lead'
 
 interface Props {
@@ -315,7 +319,8 @@ const searchForm = ref({
   toDate: today,
   leadKind: '',
   source: '',
-  resolveStatus: '',
+  /** 낙찰업체 사업자번호 — «판정 상태» 필터 자리 (2026-11-10) */
+  winnerBizno: '',
   agencyId: null as number | null,
   keyword: '',
   progressStatus: '',
@@ -354,7 +359,7 @@ const filterParams = () => {
     toDate: f.toDate || undefined,
     leadKind: f.leadKind || undefined,
     source: f.source || undefined,
-    resolveStatus: f.resolveStatus || undefined,
+    winnerBizno: f.winnerBizno || undefined,
     agencyId: f.agencyId,
     keyword: f.keyword.trim() || undefined,
     progressStatus: f.progressStatus || undefined,
@@ -379,11 +384,38 @@ const loadTree = async () => {
   }
 }
 
-/** 트리에서 고르면 목록만 다시 (트리 숫자는 고른 권역과 무관) */
+/** 트리에서 고르면 목록과 낙찰업체 목록만 다시 (트리 숫자는 고른 권역과 무관) */
 const selectNode = (s: RegionTreeSelection) => {
   selected.value = s
   currentPage.value = 0
   loadPage()
+  loadWinners()
+}
+
+/** 트리에서 고른 권역 — 목록·낙찰업체 목록이 같이 쓴다 */
+const regionParams = () => ({
+  regionId: selected.value.kind === 'region' ? selected.value.regionId : undefined,
+  unassigned: selected.value.kind === 'unassigned' || undefined,
+  unresolved: selected.value.kind === 'unresolved' || undefined
+})
+
+// ===== 낙찰업체 (2026-11-10) — 넓게 본 결과를 업체로 다시 정리 =====
+const winners = ref<SalesLeadWinnerCount[]>([])
+
+/** 지금 검색 조건(권역 포함)에 있는 업체 — 고른 업체는 서버가 빼고 세므로 다른 업체로 바로 바꿀 수 있다 */
+const loadWinners = async () => {
+  try {
+    winners.value = await salesLeadService.getWinners({ ...filterParams(), ...regionParams() })
+  } catch (e) {
+    console.error('낙찰업체 목록 로드 실패:', e)
+  }
+}
+
+/** 업체를 고르면 목록·트리 숫자를 그 업체로 (업체 목록은 그대로) */
+const onWinnerChange = () => {
+  currentPage.value = 0
+  loadPage()
+  loadTree()
 }
 
 const loadPage = async () => {
@@ -391,9 +423,7 @@ const loadPage = async () => {
   try {
     const res = await salesLeadService.search({
       ...filterParams(),
-      regionId: selected.value.kind === 'region' ? selected.value.regionId : undefined,
-      unassigned: selected.value.kind === 'unassigned' || undefined,
-      unresolved: selected.value.kind === 'unresolved' || undefined,
+      ...regionParams(),
       page: currentPage.value,
       size: pageSize.value
     })
@@ -409,11 +439,12 @@ const loadPage = async () => {
   }
 }
 
-/** 검색 조건이 바뀌면 목록과 트리 숫자를 같이 */
+/** 검색 조건이 바뀌면 목록·트리 숫자·낙찰업체 목록을 같이 */
 const search = () => {
   currentPage.value = 0
   loadPage()
   loadTree()
+  loadWinners()
 }
 
 /**
@@ -466,6 +497,7 @@ onMounted(async () => {
   // 트리를 먼저 받아야 대리점 직원의 «내 권역»으로 첫 목록을 거를 수 있다
   await loadTree()
   loadPage()
+  loadWinners()
   if (props.showAgencyFilter) {
     loadAgencies()
   }
@@ -473,6 +505,11 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+/* 낙찰업체 고르기 — 업체명이 길어도 검색 줄이 밀리지 않게 */
+.winner-select {
+  max-width: 240px;
+}
+
 /* 공동도급 N개사 — 금액이 업체 몫이 아니라 총액임을 같이 알린다 */
 .raw-date-note {
   margin-left: 0.25rem;

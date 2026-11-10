@@ -345,6 +345,8 @@ export interface SalesLeadSearchParams {
   resolveStatus?: string
   agencyId?: number | null
   keyword?: string
+  /** 낙찰업체 사업자번호 (숫자만) — 목록 «낙찰업체» 고르기 (2026-11-10) */
+  winnerBizno?: string
   /** 영업 진행 상태 — 비우면 전체 */
   progressStatus?: string
   /** 방치만 */
@@ -355,6 +357,14 @@ export interface SalesLeadSearchParams {
   unresolved?: boolean
   page: number
   size: number
+}
+
+/** 낙찰업체 고르기 한 칸 — 현재 검색 결과에 있는 업체 (건수 많은 순) */
+export interface SalesLeadWinnerCount {
+  winnerBizno: string
+  winnerNm: string | null
+  leadCount: number
+  amount: number | null
 }
 
 /** 권역 트리 — 현재 검색 조건의 권역별 리드 수 (트리에서 고른 권역은 세지 않음) */
