@@ -479,8 +479,8 @@ const rateText = (v: number | null | undefined) => (v === null || v === undefine
 const barWidth = (v: number | null) => `${Math.min(100, Math.abs(Number(v || 0)) * 3)}%`
 
 function flagLabel (f: ContractProfitFlag, _r: ContractProfitRow): string {
-  if (f === 'SHIPPED_DIFF') { return '출하 금액이 계약금액과 1% 이상 다름' }
-  return '계약금액보다 많이 받음'
+  if (f === 'SHIPPED_DIFF') { return '계약금액과 차이' }
+  return '초과 수금'
 }
 const payClass = (s: CollectionStatus) => s === 'PAID' ? 'paid' : s === 'PARTIAL' ? 'partial' : 'unpaid'
 function payLabel (p: ContractProfitPayment): string {
@@ -597,7 +597,7 @@ onMounted(loadData)
 .loading-container, .empty-box, .error-box { padding: 2rem; text-align: center; color: #64748b; }
 .error-box { color: #b91c1c; }
 
-.kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; }
+.kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.75rem; }
 .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
 .kpi-label { font-size: 0.8rem; color: #64748b; font-weight: 600; }
 .kpi-value { font-size: 1.25rem; font-weight: 800; color: #0f172a; }
@@ -607,7 +607,7 @@ onMounted(loadData)
 
 .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; }
 .profit-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.profit-table th, .profit-table td { padding: 0.55rem 0.6rem; border-bottom: 1px solid #f1f5f9; text-align: center; white-space: nowrap; }
+.profit-table th, .profit-table td { padding: 0.55rem 0.42rem; border-bottom: 1px solid #f1f5f9; text-align: center; white-space: nowrap; }
 .profit-table th { background: #f8fafc; color: #475569; font-weight: 700; }
 .profit-table tfoot td { background: #f8fafc; font-weight: 800; }
 .al { text-align: left !important; }
@@ -619,7 +619,7 @@ onMounted(loadData)
 .sub { font-size: 0.75rem; color: #94a3b8; white-space: normal; }
 .clickable { cursor: pointer; }
 .clickable:hover { background: #f8fafc; }
-.rate-col { min-width: 130px; }
+.rate-col { min-width: 108px; }
 .rate-bar { display: flex; align-items: center; gap: 0.4rem; }
 .bar { height: 8px; border-radius: 4px; min-width: 2px; }
 .bar.pos { background: #22c55e; }
@@ -658,7 +658,7 @@ onMounted(loadData)
 .st-table td { padding: 0.4rem 0.5rem; border-bottom: 1px solid #f1f5f9; }
 .st-table tr.key td { font-weight: 700; background: #f8fafc; }
 .st-table tr.total td { font-weight: 800; font-size: 0.95rem; background: #f0fdf4; color: #15803d; }
-.st-table tr.total.neg td { background: #fef2f2; }
+.st-table tr.total.neg td { background: #fef2f2; color: #b91c1c; }
 .in-tag { font-size: 0.68rem; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 3px; padding: 0 3px; margin-left: 2px; }
 .note { font-size: 0.75rem; color: #94a3b8; margin: 0.3rem 0 0; }
 .adj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.7rem; }
@@ -674,6 +674,9 @@ onMounted(loadData)
 .lot-row td { background: #f8fafc; text-align: left; }
 .lot-line { font-size: 0.78rem; color: #475569; padding: 0.1rem 0; }
 
+@media (max-width: 1400px) {
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 1100px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .dm-body { grid-template-columns: 1fr; }
