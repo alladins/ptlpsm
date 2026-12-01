@@ -219,6 +219,19 @@ export const ADMIN_MENUS: MenuWithAuth[] = [
         visible: 'Y',
         useYn: 'Y',
         children: []
+      },
+      {
+        // 2026-11-18 — OEM 생산일지(생산일보·원액투입현황). DB 메뉴 id 는 환경마다 다를 수 있어 비상용 사본에서는 임시 값
+        menuId: 1150,
+        menuCode: 'PRODUCTION_LOG',
+        menuName: '생산일지',
+        menuUrl: '/admin/oem/production-log',
+        menuIcon: 'fas fa-clipboard-list',
+        menuLevel: 2,
+        sortOrder: 6,
+        visible: 'Y',
+        useYn: 'Y',
+        children: []
       }
     ]
   },
