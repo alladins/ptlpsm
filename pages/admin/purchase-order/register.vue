@@ -55,12 +55,25 @@
             </FormField>
 
             <!-- 발주일자 -->
-            <FormField label="발주일자" required :error="errors.orderDate">
+            <FormField
+              label="발주일자"
+              required
+              :error="errors.orderDate"
+              label-note="이 날짜가 재고 입고일이 됩니다 · 재고 출고 순서의 기준"
+            >
               <input
                 v-model="formData.orderDate"
                 type="date"
                 class="form-input-sm text-center"
               >
+              <!-- ★ 과거 날짜 주의 (2026-12-01 한림디자인고 사례)
+                   발주일 = 생산완료 입고일 = 선입선출 순서. 예전 단가를 쓰려고 발주일을 과거로 넣으면
+                   그 사이 출고들과 순서가 섞여, 이후 출하가 엉뚱한 발주 로트 원가로 계산된다. -->
+              <span v-if="isPastOrderDate" class="order-date-warning">
+                <i class="fas fa-triangle-exclamation" />
+                오늘보다 이전 날짜입니다. 이 날짜에 입고된 재고로 잡히니 실제 발주일인지 확인하세요.
+                예전 단가가 필요하면 날짜 대신 아래 <b>발주원가</b> 칸을 직접 고치세요.
+              </span>
             </FormField>
 
             <!-- 납기 예정일 -->
@@ -132,6 +145,20 @@
                 </button>
               </div>
             </div>
+
+            <GuideNotice class="price-guide" icon="fa-won-sign" open-label="자세히 보기">
+              <template #summary>
+                예전 단가를 적용할 때는 발주일을 바꾸지 말고 <b>발주원가 칸을 직접 고쳐</b> 저장하세요
+              </template>
+              <ol>
+                <li>발주일은 <b>실제 발주한 날짜</b>로 먼저 고릅니다. 고르면 그날 기준 원가표 단가가 자동으로 채워집니다.</li>
+                <li>예전에 생산해 둔 물량처럼 다른 단가가 필요하면, 품목의 <b>발주원가</b> 칸에 그 단가를 직접 입력합니다.</li>
+                <li>저장하거나 발행합니다.</li>
+              </ol>
+              <template #note>
+                단가를 고친 뒤 발주일이나 공급원을 바꾸면 원가표 단가로 다시 채워집니다. 날짜를 과거로 넣으면 재고 출고 순서가 바뀌어 다른 발주의 원가로 계산될 수 있습니다.
+              </template>
+            </GuideNotice>
 
             <div class="items-table-wrapper">
               <table class="items-table">
@@ -305,6 +332,7 @@ import ShipmentPickerModal from '~/components/admin/ShipmentPickerModal.vue'
 import type { SelectedShipmentItem } from '~/components/admin/ShipmentPickerModal.vue'
 import FormField from '~/components/admin/forms/FormField.vue'
 import FormSection from '~/components/admin/forms/FormSection.vue'
+import GuideNotice from '~/components/ui/GuideNotice.vue'
 import { usePermission } from '~/composables/usePermission'
 
 const { isOemManager } = usePermission()
@@ -448,6 +476,12 @@ const reloadOemCosts = async () => {
     loadingOemCosts.value = false
   }
 }
+
+// 발주일이 오늘보다 이전인지 — 재고 입고일이 과거로 들어가는 것을 알려 준다 (막지는 않음)
+const isPastOrderDate = computed(() => {
+  const d = formData.value.orderDate
+  return !!d && d < getTodayDate()
+})
 
 // 공급원(또는 생산자)이 바뀔 때, 그리고 발주일이 바뀔 때 모두 다시 잡는다
 watch(costLookupCompanyId, reloadOemCosts)
@@ -704,6 +738,24 @@ onMounted(async () => {
 
 .po-register {
   padding: 0;
+}
+
+/* 과거 발주일 주의 문구 */
+.order-date-warning {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #b45309;
+}
+
+.order-date-warning i {
+  margin-right: 4px;
+}
+
+/* 품목 표 위 단가 안내 */
+.price-guide {
+  margin: 0 0 12px;
 }
 
 /* 발주서 정보 그리드 (3열) */
