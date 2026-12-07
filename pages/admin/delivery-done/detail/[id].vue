@@ -203,6 +203,19 @@
                 <span>{{ formatCurrency(data.totalAmount || 0) }}</span>
               </div>
             </div>
+            <!-- 변경계약 건 금액 기준 안내 (2026-12-07 한림 — 납품확인 완료 때 본계약 금액으로 되돌아가던 문제 수정) -->
+            <GuideNotice
+              class="amount-guide"
+              icon="fa-info-circle"
+              tone="info"
+              summary="변경계약이 있으면 마지막 변경계약 금액이 품목총액이며, 납품확인서·납품완료계 합계도 이 금액으로 나갑니다."
+            >
+              <ul class="amount-guide-list">
+                <li>납품확인서의 «합계»·«납품청구금액», 납품완료계의 «계약금액»·«합계»가 모두 이 품목총액입니다.</li>
+                <li>품목총액이 아래 품목 목록의 금액 합과 다르면 서류를 내보내기 전에 관리자에게 납품요구번호를 알려 주세요.</li>
+                <li>금액이 바로잡히면 <b>[PDF 재발행]</b>을 눌러 서류를 다시 만듭니다.</li>
+              </ul>
+            </GuideNotice>
           </div>
 
           <!-- 서명 상태 (금액 정보 하단, 전체 너비) -->
@@ -1992,6 +2005,17 @@ onUnmounted(() => {
 }
 
 .history-guide-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  line-height: 1.7;
+}
+
+/* 금액 정보 아래 안내 */
+.amount-guide {
+  margin: 0.75rem 1rem 1rem;
+}
+
+.amount-guide-list {
   margin: 0;
   padding-left: 1.1rem;
   line-height: 1.7;
