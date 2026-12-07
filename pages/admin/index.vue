@@ -162,62 +162,6 @@
         </div>
       </div>
 
-      <!-- 출하 임박 사업 (남은수량 500㎡ 이하·완료 제외) — 상위 5건, 클릭 시 통계 화면 이동 -->
-      <div class="content-card low-remaining-card" @click="goToLowRemaining">
-        <div class="card-header">
-          <h2>
-            <i class="fas fa-hourglass-half" />
-            사업종료 직전 현황
-            <span class="low-remaining-sub">남은수량 {{ formatNumber(LOW_REMAINING_THRESHOLD) }}㎡ 이하</span>
-          </h2>
-          <span class="low-remaining-more">
-            전체 {{ formatNumber(lowRemainingTotal) }}건 보기
-            <i class="fas fa-chevron-right" />
-          </span>
-        </div>
-
-        <div v-if="lowRemainingItems.length > 0" class="low-remaining-table-wrap">
-          <table class="low-remaining-table">
-            <thead>
-              <tr>
-                <th>납품요구번호</th>
-                <th>수요기관</th>
-                <th>사업명</th>
-                <th class="num">
-                  남은수량(㎡)
-                </th>
-                <th class="num">
-                  총 계약금액
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in lowRemainingItems" :key="row.orderId">
-                <td class="mono">
-                  {{ row.deliveryRequestNo }}
-                </td>
-                <td class="ellipsis">
-                  {{ row.client }}
-                </td>
-                <td class="ellipsis">
-                  {{ row.projectName }}
-                </td>
-                <td class="num remaining">
-                  {{ formatNumber(row.remainingQuantity) }}
-                </td>
-                <td class="num">
-                  {{ formatNumber(row.itemTotalAmount) }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div v-else class="chart-placeholder">
-          <i class="fas fa-hourglass-half" />
-          <p>사업종료 직전 납품요구가 없습니다</p>
-        </div>
-      </div>
-
       <!-- 납품기한 임박·경과 (2026-12-07) — 기한 30일 이내 + 기한 지난 미완료 건. 행 클릭 = 납품완료 상세, 머리말 클릭 = 전체 목록 -->
       <div class="content-card low-remaining-card deadline-card" @click="goToDeadlineList">
         <div class="card-header">
@@ -276,6 +220,62 @@
         <div v-else class="chart-placeholder">
           <i class="fas fa-calendar-check" />
           <p>납품기한이 임박하거나 지난 납품요구가 없습니다</p>
+        </div>
+      </div>
+
+      <!-- 사업종료 직전 현황 (남은수량 500㎡ 이하·완료 제외) — 상위 5건, 클릭 시 전체 목록. 납품기한 임박 카드 아래 (메뉴 순서와 같게, 2026-12-08) -->
+      <div class="content-card low-remaining-card" @click="goToLowRemaining">
+        <div class="card-header">
+          <h2>
+            <i class="fas fa-hourglass-half" />
+            사업종료 직전 현황
+            <span class="low-remaining-sub">남은수량 {{ formatNumber(LOW_REMAINING_THRESHOLD) }}㎡ 이하</span>
+          </h2>
+          <span class="low-remaining-more">
+            전체 {{ formatNumber(lowRemainingTotal) }}건 보기
+            <i class="fas fa-chevron-right" />
+          </span>
+        </div>
+
+        <div v-if="lowRemainingItems.length > 0" class="low-remaining-table-wrap">
+          <table class="low-remaining-table">
+            <thead>
+              <tr>
+                <th>납품요구번호</th>
+                <th>수요기관</th>
+                <th>사업명</th>
+                <th class="num">
+                  남은수량(㎡)
+                </th>
+                <th class="num">
+                  총 계약금액
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in lowRemainingItems" :key="row.orderId">
+                <td class="mono">
+                  {{ row.deliveryRequestNo }}
+                </td>
+                <td class="ellipsis">
+                  {{ row.client }}
+                </td>
+                <td class="ellipsis">
+                  {{ row.projectName }}
+                </td>
+                <td class="num remaining">
+                  {{ formatNumber(row.remainingQuantity) }}
+                </td>
+                <td class="num">
+                  {{ formatNumber(row.itemTotalAmount) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-else class="chart-placeholder">
+          <i class="fas fa-hourglass-half" />
+          <p>사업종료 직전 납품요구가 없습니다</p>
         </div>
       </div>
 
@@ -955,9 +955,7 @@ onMounted(async () => {
 }
 
 /* ===== 납품기한 임박·경과 카드 (2026-12-07) ===== */
-.deadline-card {
-  margin-top: 1rem;
-}
+/* 카드 사이 간격은 공통 카드 간격을 그대로 쓴다 (2026-12-08 순서 변경 때 추가 간격 제거) */
 
 .deadline-card .card-header h2 i {
   color: #dc2626;
