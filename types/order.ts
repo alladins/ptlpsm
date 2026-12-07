@@ -236,6 +236,35 @@ export interface LowRemainingSearchRequest {
   page?: number
   size?: number
 }
+// 납품기한 임박·경과 — 행 1건 (납품완료 1건 = 1행, 2026-12-07)
+export interface DeadlineImminentRow {
+  deliveryDoneId: number
+  orderId: number
+  deliveryRequestNo: string       // 변경계약이 있으면 마지막 변경계약 번호
+  client: string
+  projectName: string
+  status: string                  // 납품완료 상태
+  deliveryCompletionRate: number | null
+  itemTotalAmount: number | null  // 품목총액 (품대계)
+  deadlineDate: string            // 납품기한 (한국 날짜 yyyy-MM-dd)
+  daysLeft: number                // 0 = 오늘, 음수 = 기한 경과 일수
+}
+
+// 납품기한 임박·경과 — 검색 요청
+export interface DeadlineImminentSearchRequest {
+  days?: number                   // 임박 판정 일수 (기본 30)
+  type?: '' | 'IMMINENT' | 'OVERDUE'
+  keyword?: string
+  page?: number
+  size?: number
+}
+
+// 납품기한 임박·경과 — 건수
+export interface DeadlineImminentSummary {
+  imminent: number
+  overdue: number
+}
+
 // ── 영업 담당자 지정 (2026-09-30) ──
 
 /** 영업 담당자 후보 — SALES_MANAGER 활성 사용자 (대리점 직원 포함) */

@@ -3,6 +3,9 @@ import type {
   OrderDetailResponse,
   LowRemainingOrder,
   LowRemainingSearchRequest,
+  DeadlineImminentRow,
+  DeadlineImminentSearchRequest,
+  DeadlineImminentSummary,
   SalesManagerCandidatesResponse,
   OrderSalesManagerUpdateRequest,
   OrderSalesManagerUpdateResponse
@@ -24,6 +27,14 @@ export interface OrderSearchResponse {
 
 export interface LowRemainingSearchResponse {
   content: LowRemainingOrder[]
+  totalElements: number
+  totalPages: number
+  size: number
+  number: number
+}
+
+export interface DeadlineImminentSearchResponse {
+  content: DeadlineImminentRow[]
   totalElements: number
   totalPages: number
   size: number
@@ -532,6 +543,38 @@ export const orderService = {
     }
     if (result.data) return result.data
     throw new Error('알 수 없는 API 응답 구조입니다.')
+  },
+
+  /**
+   * 납품기한 임박·경과 목록 (2026-12-07) — 임박(가까운 순) → 기한 경과(최근 경과 순)
+   */
+  async getDeadlineImminent(params: DeadlineImminentSearchRequest = {}): Promise<DeadlineImminentSearchResponse> {
+    const queryParams = new URLSearchParams()
+    queryParams.append('days', (params.days ?? 30).toString())
+    if (params.type) queryParams.append('type', params.type)
+    if (params.keyword) queryParams.append('keyword', params.keyword)
+    queryParams.append('page', (params.page ?? 0).toString())
+    queryParams.append('size', (params.size || 10).toString())
+
+    const url = `${ORDER_ENDPOINTS.deadlineImminent()}?${queryParams.toString()}`
+    const response = await fetch(url, { method: 'GET', headers: getAuthHeaders() })
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
+    return await response.json() as DeadlineImminentSearchResponse
+  },
+
+  /**
+   * 납품기한 임박·경과 건수 {imminent, overdue}
+   */
+  async getDeadlineImminentSummary(days = 30): Promise<DeadlineImminentSummary> {
+    const url = `${ORDER_ENDPOINTS.deadlineImminentSummary()}?days=${days}`
+    const response = await fetch(url, { method: 'GET', headers: getAuthHeaders() })
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
+    const result = await response.json()
+    return { imminent: Number(result.imminent ?? 0), overdue: Number(result.overdue ?? 0) }
   },
 
   /**

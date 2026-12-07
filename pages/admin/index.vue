@@ -218,6 +218,67 @@
         </div>
       </div>
 
+      <!-- 납품기한 임박·경과 (2026-12-07) — 기한 30일 이내 + 기한 지난 미완료 건. 행 클릭 = 납품완료 상세, 머리말 클릭 = 전체 목록 -->
+      <div class="content-card low-remaining-card deadline-card" @click="goToDeadlineList">
+        <div class="card-header">
+          <h2>
+            <i class="fas fa-calendar-times" />
+            납품기한 임박
+            <span class="low-remaining-sub">기한 {{ DEADLINE_DAYS }}일 이내 {{ formatNumber(deadlineSummary.imminent) }}건</span>
+            <span v-if="deadlineSummary.overdue > 0" class="deadline-overdue-sub">기한 경과 {{ formatNumber(deadlineSummary.overdue) }}건</span>
+          </h2>
+          <span class="low-remaining-more">
+            전체 {{ formatNumber(deadlineSummary.imminent + deadlineSummary.overdue) }}건 보기
+            <i class="fas fa-chevron-right" />
+          </span>
+        </div>
+
+        <div v-if="deadlineItems.length > 0" class="low-remaining-table-wrap">
+          <table class="low-remaining-table">
+            <thead>
+              <tr>
+                <th>남은 기한</th>
+                <th>납품기한</th>
+                <th>납품요구번호</th>
+                <th>사업명</th>
+                <th class="num">
+                  납품률
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in deadlineItems"
+                :key="row.deliveryDoneId"
+                class="deadline-row"
+                title="납품완료 상세로 이동"
+                @click.stop="goToDeliveryDone(row.deliveryDoneId)"
+              >
+                <td>
+                  <span class="dday-badge" :class="ddayClass(row.daysLeft)">{{ ddayLabel(row.daysLeft) }}</span>
+                </td>
+                <td class="mono">
+                  {{ row.deadlineDate }}
+                </td>
+                <td class="mono">
+                  {{ row.deliveryRequestNo }}
+                </td>
+                <td class="ellipsis">
+                  {{ row.projectName }}
+                </td>
+                <td class="num">
+                  {{ formatRate(row.deliveryCompletionRate) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-else class="chart-placeholder">
+          <i class="fas fa-calendar-check" />
+          <p>납품기한이 임박하거나 지난 납품요구가 없습니다</p>
+        </div>
+      </div>
+
       <!-- 차트 영역 -->
       <div class="chart-section">
         <!-- OEM 제조사별 월별 제조원가 -->
@@ -359,7 +420,8 @@ import { orderService } from '~/services/order.service'
 import { useAuthStore } from '~/stores/auth'
 import type { ShipmentStatisticsResponse, OemChartData } from '~/types/statistics'
 import { isExcludedOem } from '~/utils/oem-filter'
-import type { LowRemainingOrder } from '~/types/order'
+import type { LowRemainingOrder, DeadlineImminentRow, DeadlineImminentSummary } from '~/types/order'
+import { ddayLabel, ddayClass, formatRate } from '~/utils/deadline'
 
 // 레이아웃 설정
 definePageMeta({
@@ -575,6 +637,35 @@ function goToLowRemaining () {
   router.push('/admin/statistics/low-remaining')
 }
 
+// 납품기한 임박·경과 (2026-12-07) — 상위 5건 미리보기 (임박 가까운 순 → 경과 최근 순)
+const DEADLINE_DAYS = 30
+const DEADLINE_PREVIEW_SIZE = 5
+const deadlineItems = ref<DeadlineImminentRow[]>([])
+const deadlineSummary = ref<DeadlineImminentSummary>({ imminent: 0, overdue: 0 })
+
+async function loadDeadlinePreview () {
+  try {
+    const [list, summary] = await Promise.all([
+      orderService.getDeadlineImminent({ days: DEADLINE_DAYS, page: 0, size: DEADLINE_PREVIEW_SIZE }),
+      orderService.getDeadlineImminentSummary(DEADLINE_DAYS)
+    ])
+    deadlineItems.value = list.content || []
+    deadlineSummary.value = summary
+  } catch (error) {
+    console.error('납품기한 임박 미리보기 로드 실패:', error)
+    deadlineItems.value = []
+    deadlineSummary.value = { imminent: 0, overdue: 0 }
+  }
+}
+
+function goToDeadlineList () {
+  router.push('/admin/statistics/deadline-imminent')
+}
+
+function goToDeliveryDone (deliveryDoneId: number) {
+  router.push(`/admin/delivery-done/detail/${deliveryDoneId}`)
+}
+
 // 대시보드 데이터 로드 (기간 필터 연동)
 async function loadDashboardData () {
   try {
@@ -685,6 +776,7 @@ onMounted(async () => {
   loadDashboardData()
   loadOemChartData()
   loadLowRemainingPreview()
+  loadDeadlinePreview()
 })
 </script>
 
@@ -860,6 +952,56 @@ onMounted(async () => {
 .icon-sales {
   background: #dcfce7;
   color: #16a34a;
+}
+
+/* ===== 납품기한 임박·경과 카드 (2026-12-07) ===== */
+.deadline-card {
+  margin-top: 1rem;
+}
+
+.deadline-card .card-header h2 i {
+  color: #dc2626;
+}
+
+.deadline-overdue-sub {
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.deadline-row {
+  cursor: pointer;
+}
+
+.deadline-row:hover td {
+  background: #fef2f2;
+}
+
+.dday-badge {
+  display: inline-block;
+  min-width: 3.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.dday-overdue {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.dday-urgent {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.dday-soon {
+  background: #fef9c3;
+  color: #a16207;
 }
 
 /* ===== 출하 임박 사업 미리보기 영역 (대시보드) ===== */

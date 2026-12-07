@@ -165,6 +165,24 @@ export const ORDER_ENDPOINTS = {
   },
 
   /**
+   * 납품기한 임박·경과 목록 (2026-12-07)
+   * @returns GET /admin/orders/deadline-imminent?days=30&type=&page=&size=
+   */
+  deadlineImminent: () => {
+    const baseUrl = getApiBaseUrl()
+    return `${baseUrl}/admin/orders/deadline-imminent`
+  },
+
+  /**
+   * 납품기한 임박·경과 건수 {imminent, overdue}
+   * @returns GET /admin/orders/deadline-imminent/summary?days=30
+   */
+  deadlineImminentSummary: () => {
+    const baseUrl = getApiBaseUrl()
+    return `${baseUrl}/admin/orders/deadline-imminent/summary`
+  },
+
+  /**
    * 영업 담당자 후보 (SALES_MANAGER 활성 사용자) — 시스템관리자·리드파워 담당자 전용
    * @returns GET /admin/orders/sales-manager-candidates?orderId=
    */
