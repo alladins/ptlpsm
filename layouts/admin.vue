@@ -140,6 +140,9 @@ const currentPageTitle = computed(() => {
     '/admin/delivery': '납품관리',
     '/admin/delivery-done': '납품관리',
     '/admin/funds': '납품관리', // 기성청구는 납품관리 하위
+    // 납품 챙기기 현황 2종 — 주소는 statistics 아래지만 메뉴는 납품관리 하단 (2026-12-07). '/admin/statistics' 보다 먼저 와야 함
+    '/admin/statistics/deadline-imminent': '납품관리',
+    '/admin/statistics/low-remaining': '납품관리',
     '/admin/statistics': '통계', // 기성통계(/admin/statistics/funds)도 여기에 포함
     '/admin/message': '문자관리',
     '/admin/basic-info': '기초정보',

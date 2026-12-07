@@ -281,6 +281,31 @@ export const ADMIN_MENUS: MenuWithAuth[] = [
         visible: 'Y',
         useYn: 'Y',
         children: []
+      },
+      // ── 납품 챙기기 현황 2종 (2026-12-07 사용자 결정: 납품관리 맨 아래) ──
+      {
+        menuId: 54,
+        menuCode: 'DELIVERY_DEADLINE',
+        menuName: '납품기한 임박 현황',
+        menuUrl: '/admin/statistics/deadline-imminent',
+        menuIcon: 'fas fa-calendar-times',
+        menuLevel: 2,
+        sortOrder: 4,
+        visible: 'Y',
+        useYn: 'Y',
+        children: []
+      },
+      {
+        menuId: 77,
+        menuCode: 'STAT_LOW_REMAINING',
+        menuName: '사업종료 직전 현황',
+        menuUrl: '/admin/statistics/low-remaining',
+        menuIcon: 'fas fa-hourglass-half',
+        menuLevel: 2,
+        sortOrder: 5,
+        visible: 'Y',
+        useYn: 'Y',
+        children: []
       }
     ]
   },
@@ -427,19 +452,8 @@ export const ADMIN_MENUS: MenuWithAuth[] = [
         visible: 'Y',
         useYn: 'Y',
         children: []
-      },
-      {
-        menuId: 77,
-        menuCode: 'STAT_LOW_REMAINING',
-        menuName: '사업종료 직전 현황',
-        menuUrl: '/admin/statistics/low-remaining',
-        menuIcon: 'fas fa-hourglass-half',
-        menuLevel: 2,
-        sortOrder: 7,
-        visible: 'Y',
-        useYn: 'Y',
-        children: []
       }
+      // «사업종료 직전 현황»은 2026-12-07 납품관리 하단으로 이동 (사용자 결정 — 통계보다 납품 챙기기 화면)
     ]
   },
   {

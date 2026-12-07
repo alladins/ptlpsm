@@ -1,7 +1,7 @@
 <template>
   <div class="deadline-page">
     <PageHeader
-      title="납품기한 임박 납품요구"
+      title="납품기한 임박 현황"
       description="납품이 끝나지 않은 납품요구 중 납품기한이 가까운 건과 이미 지난 건을 보여줍니다. 변경계약이 있으면 마지막 변경계약의 기한을 따릅니다. 줄을 누르면 납품완료 상세로 이동합니다."
       icon="chart"
       icon-color="orange"
@@ -198,7 +198,7 @@ import { useDataTable } from '~/composables/useDataTable'
 
 definePageMeta({
   layout: 'admin',
-  pageTitle: '납품기한 임박 납품요구'
+  pageTitle: '납품기한 임박 현황'
 })
 
 const DEFAULT_DAYS = 30

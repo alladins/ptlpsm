@@ -167,7 +167,7 @@
         <div class="card-header">
           <h2>
             <i class="fas fa-hourglass-half" />
-            사업종료 직전 납품요구
+            사업종료 직전 현황
             <span class="low-remaining-sub">남은수량 {{ formatNumber(LOW_REMAINING_THRESHOLD) }}㎡ 이하</span>
           </h2>
           <span class="low-remaining-more">
@@ -223,7 +223,7 @@
         <div class="card-header">
           <h2>
             <i class="fas fa-calendar-times" />
-            납품기한 임박
+            납품기한 임박 현황
             <span class="low-remaining-sub">기한 {{ DEADLINE_DAYS }}일 이내 {{ formatNumber(deadlineSummary.imminent) }}건</span>
             <span v-if="deadlineSummary.overdue > 0" class="deadline-overdue-sub">기한 경과 {{ formatNumber(deadlineSummary.overdue) }}건</span>
           </h2>
