@@ -2,7 +2,7 @@
   <div class="low-remaining-page">
     <PageHeader
       title="사업종료 직전 현황"
-      description="남은수량이 적은 순으로 납품요구를 나열합니다. 처음에는 대시보드와 같이 남은수량 500㎡ 이하만 보이며, 기준 칸을 비우면 제한 없이 모두 봅니다. 납품완료 건과 남은수량 0 건은 제외되며, 상태에서 «완료»를 고르면 완료 건만 볼 수 있습니다."
+      description="남은수량이 적은 순으로 납품요구를 나열합니다. 처음에는 대시보드와 같이 남은수량 500㎡ 이하만 보이며, 남은수량 기준에서 «제한 없음»을 고르면 모두 봅니다. 납품완료 건과 남은수량 0 건은 제외되며, 상태에서 «완료»를 고르면 완료 건만 볼 수 있습니다."
       icon="chart"
       icon-color="orange"
     >
@@ -42,16 +42,10 @@
       <div class="search-section-compact">
         <div class="search-row-single">
           <div class="search-item">
-            <label>남은수량 기준(㎡ 이하):</label>
-            <input
-              v-model="searchForm.threshold"
-              type="number"
-              min="0"
-              step="50"
-              placeholder="제한 없음"
-              class="text-input threshold-input"
-              @keyup.enter="handleSearch"
-            >
+            <label>남은수량 기준:</label>
+            <select v-model="searchForm.threshold" class="text-input threshold-input" @change="handleSearch">
+              <option v-for="opt in thresholdOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+            </select>
           </div>
           <div class="search-item">
             <label>수요기관:</label>
@@ -207,12 +201,21 @@ definePageMeta({
 const router = useRouter()
 
 const searchForm = ref({
-  // 기본 500㎡ — 대시보드 카드와 같은 기준으로 열린다 (2026-12-07). 비우면 제한 없이 전체
-  threshold: 500 as number | string,
+  // 기본 500㎡ — 대시보드 카드와 같은 기준으로 열린다 (2026-12-07). 0 = 제한 없음
+  threshold: 500,
   client: '',
   keyword: '',
   status: ''
 })
+
+// 남은수량 기준 선택지 — 직접 입력 대신 고르게 함 (2026-12-07 사용자 결정). 0 = 제한 없음
+const thresholdOptions = [
+  { value: 100, label: '100㎡ 이하' },
+  { value: 300, label: '300㎡ 이하' },
+  { value: 500, label: '500㎡ 이하' },
+  { value: 1000, label: '1,000㎡ 이하' },
+  { value: 0, label: '제한 없음' }
+]
 
 // 마지막으로 실제 조회에 적용된 임계값(요약 카드 표시용). 0 이면 제한 없음
 const appliedThreshold = ref(0)
@@ -231,7 +234,7 @@ const {
   search
 } = useDataTable<LowRemainingOrder>({
   fetchFunction: async (params) => {
-    // 임계값 미입력(빈값)·0 이하 → 전체 조회(상한 없음). 입력 시 그 값 이하만.
+    // 0(제한 없음) → 전체 조회. 그 외에는 그 값 이하만.
     const raw = Number(searchForm.value.threshold)
     const threshold = Number.isFinite(raw) && raw > 0 ? raw : undefined
     appliedThreshold.value = threshold ?? 0
@@ -296,7 +299,7 @@ onMounted(() => {
 }
 
 .threshold-input {
-  width: 110px;
+  width: 130px;
 }
 
 .data-table thead th {
