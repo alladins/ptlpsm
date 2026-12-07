@@ -56,15 +56,12 @@
             </select>
           </div>
           <div class="search-item">
-            <label>임박 기준(일):</label>
-            <input
-              v-model.number="searchForm.days"
-              type="number"
-              min="0"
-              step="1"
-              class="text-input days-input"
-              @keyup.enter="handleSearch"
-            >
+            <label>임박 기준:</label>
+            <select v-model.number="searchForm.days" class="text-input days-input" @change="handleSearch">
+              <option v-for="d in dayOptions" :key="d" :value="d">
+                {{ d }}일 이내
+              </option>
+            </select>
           </div>
           <div class="search-item search-keyword">
             <label>검색어:</label>
@@ -206,9 +203,12 @@ const router = useRouter()
 
 const searchForm = ref({
   type: '' as '' | 'IMMINENT' | 'OVERDUE',
-  days: DEFAULT_DAYS as number | string,
+  days: DEFAULT_DAYS,
   keyword: ''
 })
+
+// 임박 기준 선택지 — 직접 입력 대신 고르게 함 (2026-12-07 사용자 결정, 사업종료 직전 현황과 같은 방식)
+const dayOptions = [7, 14, 30, 60, 90]
 
 // 마지막 조회에 실제 적용된 임박 기준 일수 (요약 카드 표시용)
 const appliedDays = ref(DEFAULT_DAYS)
@@ -291,7 +291,7 @@ onMounted(() => {
 }
 
 .days-input {
-  width: 80px;
+  width: 120px;
 }
 
 .stat-card.clickable {
