@@ -2,7 +2,7 @@
   <div class="low-remaining-page">
     <PageHeader
       title="사업종료 직전 현황"
-      description="남은수량이 적은 순으로 납품요구를 나열합니다. 임계값을 입력하면 그 이하만 조회됩니다. 납품완료 건과 남은수량 0 건은 제외되며, 상태에서 «완료»를 고르면 완료 건만 볼 수 있습니다."
+      description="남은수량이 적은 순으로 납품요구를 나열합니다. 처음에는 대시보드와 같이 남은수량 500㎡ 이하만 보이며, 기준 칸을 비우면 제한 없이 모두 봅니다. 납품완료 건과 남은수량 0 건은 제외되며, 상태에서 «완료»를 고르면 완료 건만 볼 수 있습니다."
       icon="chart"
       icon-color="orange"
     >
@@ -23,7 +23,7 @@
             <i class="fas fa-hourglass-half" />
           </div>
           <div class="stat-content">
-            <h3>사업종료 직전 사업</h3>
+            <h3>사업종료 직전 현황</h3>
             <p>{{ formatNumber(totalElements) }}건</p>
           </div>
         </div>
@@ -32,8 +32,8 @@
             <i class="fas fa-ruler-combined" />
           </div>
           <div class="stat-content">
-            <h3>임계값</h3>
-            <p>{{ appliedThreshold ? formatNumber(appliedThreshold) + ' ㎡ 이하' : '전체' }}</p>
+            <h3>남은수량 기준</h3>
+            <p>{{ appliedThreshold ? formatNumber(appliedThreshold) + '㎡ 이하' : '제한 없음' }}</p>
           </div>
         </div>
       </div>
@@ -42,13 +42,13 @@
       <div class="search-section-compact">
         <div class="search-row-single">
           <div class="search-item">
-            <label>남은수량 임계값(㎡):</label>
+            <label>남은수량 기준(㎡ 이하):</label>
             <input
               v-model="searchForm.threshold"
               type="number"
               min="0"
               step="50"
-              placeholder="전체"
+              placeholder="제한 없음"
               class="text-input threshold-input"
               @keyup.enter="handleSearch"
             >
@@ -207,13 +207,14 @@ definePageMeta({
 const router = useRouter()
 
 const searchForm = ref({
-  threshold: '' as number | string, // 기본 없음(전체) — 입력 시 그 값 이하만 조회
+  // 기본 500㎡ — 대시보드 카드와 같은 기준으로 열린다 (2026-12-07). 비우면 제한 없이 전체
+  threshold: 500 as number | string,
   client: '',
   keyword: '',
   status: ''
 })
 
-// 마지막으로 실제 조회에 적용된 임계값(요약 카드 표시용). 0 이면 전체
+// 마지막으로 실제 조회에 적용된 임계값(요약 카드 표시용). 0 이면 제한 없음
 const appliedThreshold = ref(0)
 
 const {
