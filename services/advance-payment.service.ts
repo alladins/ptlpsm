@@ -8,7 +8,7 @@
 
 import { getAuthHeaders } from './api'
 import { ADVANCE_PAYMENT_ENDPOINTS } from './api/endpoints/advance-payment.endpoints'
-import type { AdvancePdfType } from '~/types/fund'
+import { ADVANCE_DOCUMENT_TYPE_LABELS, type AdvancePdfType } from '~/types/fund'
 import { httpError } from '~/utils/apiError'
 
 export const advancePaymentService = {
@@ -163,7 +163,7 @@ export const advancePaymentService = {
     const downloadUrl = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = downloadUrl
-    link.download = `선급금_${pdfType}_${advancePaymentId}.pdf`
+    link.download = `${ADVANCE_DOCUMENT_TYPE_LABELS[pdfType]}_${advancePaymentId}.pdf`
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
