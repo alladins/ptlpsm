@@ -65,17 +65,6 @@
             <span><strong>실거래 기준</strong> — 실제 납품 물량·금액. 대체/추가 품목 포함.</span>
           </label>
         </div>
-
-        <div class="confirm-input">
-          <label>계속 진행하려면 아래에 <strong>PDF 재발행</strong> 라고 입력하세요</label>
-          <input
-            v-model="confirmText"
-            type="text"
-            class="form-input"
-            placeholder="PDF 재발행"
-            :disabled="processing"
-          >
-        </div>
       </div>
 
       <div class="modal-footer">
@@ -84,7 +73,7 @@
         </button>
         <GuardedButton
           class="btn-primary"
-          :disabled="!canConfirm || processing || allocLoading"
+          :disabled="processing || allocLoading"
           :blocked="allocBlocked"
           :reason="contractAllocBlockedReason(allocCount, 'PDF 재발행')"
           @click="handleConfirm"
@@ -98,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { regenerateDeliveryDonePdfs, type PdfBasis } from '~/services/delivery-done.service'
 import type { DeliveryDoneListItem } from '~/types/delivery-done'
 import ContractAllocGuardNotice from '~/components/contract-alloc/ContractAllocGuardNotice.vue'
@@ -118,10 +107,7 @@ const emit = defineEmits<{
 }>()
 
 const processing = ref(false)
-const confirmText = ref('')
 const basis = ref<PdfBasis>('CONTRACT')
-
-const canConfirm = computed(() => confirmText.value.trim() === 'PDF 재발행')
 
 // 계약 품목 귀속 가드 — 미지정이 있으면 재발행 불가 (조회 실패 시 막지 않음, 백엔드 400 이 최종 차단)
 const {
@@ -135,7 +121,7 @@ const {
 onMounted(() => { loadAllocStatus(props.deliveryDone.orderId) })
 
 async function handleConfirm () {
-  if (!canConfirm.value || allocBlocked.value) { return }
+  if (processing.value || allocBlocked.value) { return }
   processing.value = true
   try {
     await regenerateDeliveryDonePdfs(props.deliveryDone.deliveryDoneId, basis.value)
@@ -208,16 +194,6 @@ async function handleConfirm () {
   padding: 5px 0; cursor: pointer;
 }
 .basis-option input { margin-top: 3px; }
-.confirm-input { margin-top: 12px; }
-.confirm-input label { display: block; font-size: 13px; color: #374151; margin-bottom: 6px; }
-.form-input {
-  width: 100%; padding: 10px;
-  border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;
-}
-.form-input:focus {
-  outline: none; border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
 .modal-footer {
   display: flex; justify-content: flex-end; gap: 10px;
   padding: 20px; border-top: 1px solid #e5e7eb;
