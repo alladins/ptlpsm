@@ -30,7 +30,7 @@
       </div>
       <div class="advance-notice">
         <i class="fas fa-info-circle" />
-        <span>선급금을 신청하면 5종의 PDF 문서가 자동 생성됩니다.</span>
+        <span>선급금을 신청하면 선급금 사용계획서(확약서)가 자동 생성됩니다.</span>
       </div>
     </div>
 
@@ -111,10 +111,6 @@
             </div>
           </div>
         </div>
-        <button class="btn-download-all" @click="emit('downloadAllPdfs')">
-          <i class="fas fa-file-archive" />
-          전체 문서 다운로드 (ZIP)
-        </button>
       </div>
     </div>
   </div>
@@ -167,11 +163,7 @@ const { getAdvanceStatusClass, getAdvanceStatusLabel } = useFundStatusFormatters
 
 // 선급금 문서 목록
 const advanceDocuments: { type: AdvancePdfType; label: string; icon: string; iconColor: string }[] = [
-  { type: 'APPLICATION', label: '선급금신청서', icon: 'fa-file-invoice', iconColor: 'text-blue' },
-  { type: 'USAGE_PLAN', label: '선급금사용계획', icon: 'fa-clipboard-list', iconColor: 'text-green' },
-  { type: 'USAGE_AGREEMENT', label: '선급금사용확약서', icon: 'fa-file-signature', iconColor: 'text-purple' },
-  { type: 'USAGE_PLEDGE', label: '선급금사용각서', icon: 'fa-file-contract', iconColor: 'text-orange' },
-  { type: 'SETTLEMENT', label: '선급금정산서', icon: 'fa-file-invoice-dollar', iconColor: 'text-red' }
+  { type: 'USAGE_PLAN', label: '선급금 사용계획서(확약서)', icon: 'fa-clipboard-list', iconColor: 'text-green' }
 ]
 </script>
 

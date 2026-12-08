@@ -885,7 +885,7 @@ const goBack = () => {
 const handleDeleteAdvance = async (payment: AdvancePayment) => {
   const confirmed = confirm(
     '선급금을 삭제하시겠습니까?\n\n' +
-    '- 관련 PDF 문서 5종이 함께 삭제됩니다.\n' +
+    '- 관련 PDF 문서가 함께 삭제됩니다.\n' +
     '- 삭제 후 선급금을 다시 신청할 수 있습니다.'
   )
   if (!confirmed) { return }

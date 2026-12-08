@@ -473,7 +473,7 @@ export type AdvancePdfType = AdvanceDocumentType
  */
 export const ADVANCE_DOCUMENT_TYPE_LABELS: Record<AdvanceDocumentType, string> = {
   APPLICATION: '선급금신청서',
-  USAGE_PLAN: '선급금사용계획',
+  USAGE_PLAN: '선급금사용계획서',
   USAGE_AGREEMENT: '선급금사용확약서',
   USAGE_PLEDGE: '선급금사용각서',
   SETTLEMENT: '선급금정산서'
