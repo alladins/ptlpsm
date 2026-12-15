@@ -61,7 +61,8 @@ export default defineNuxtConfig({
         },
         */
         { src: 'https://unpkg.com/aos@2.3.1/dist/aos.js', defer: true, crossorigin: 'anonymous' },
-        { src: '//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js' },
+        // 우편번호 서비스 — 카카오 안내로 t1.daumcdn.net → t1.kakaocdn.net 이전(2026-12, 옛 주소는 2027년부터 차단)
+        { src: '//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js' },
         // 브라우저 줌 방지 스크립트
         {
           innerHTML: `
