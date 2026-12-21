@@ -17,6 +17,12 @@
           <i class="fas fa-undo" />
           초기화
         </button>
+        <!-- 메뉴에 들어올 수 있는 사람은 모두 받을 수 있다 (조회 전용 포함) -->
+        <button class="btn-action btn-secondary" :disabled="exporting" title="지금 검색 조건의 전체 결과를 엑셀로 받습니다" @click="handleExportExcel">
+          <i v-if="exporting" class="fas fa-spinner fa-spin" />
+          <i v-else class="fas fa-file-excel" />
+          엑셀
+        </button>
         <button v-if="canWrite" class="btn-action btn-primary" @click="openCreateModal">
           <i class="fas fa-plus" />
           등록
@@ -415,16 +421,21 @@ const totalElements = ref(0)
 const startIndex = computed(() => (totalElements.value === 0 ? 0 : currentPage.value * pageSize.value + 1))
 const endIndex = computed(() => Math.min((currentPage.value + 1) * pageSize.value, totalElements.value))
 
+/** 지금 화면의 검색 조건 (목록·엑셀 공통) — 영업상태를 비우면 서버 기본값 «영업 중+확인 전» */
+const currentFilters = () => ({
+  keyword: searchForm.value.keyword.trim() || undefined,
+  sidoCd: searchForm.value.sidoCd || undefined,
+  regionId: selected.value.kind === 'region' ? selected.value.regionId : undefined,
+  unassigned: selected.value.kind === 'unassigned' || undefined,
+  noSigungu: selected.value.kind === 'unresolved' || undefined,
+  bizStatus: searchForm.value.bizStatus || undefined
+})
+
 const loadList = async () => {
   loading.value = true
   try {
     const res = await designOfficeService.getDesignOffices({
-      keyword: searchForm.value.keyword.trim() || undefined,
-      sidoCd: searchForm.value.sidoCd || undefined,
-      regionId: selected.value.kind === 'region' ? selected.value.regionId : undefined,
-      unassigned: selected.value.kind === 'unassigned' || undefined,
-      noSigungu: selected.value.kind === 'unresolved' || undefined,
-      bizStatus: searchForm.value.bizStatus || undefined,
+      ...currentFilters(),
       page: currentPage.value,
       size: pageSize.value
     })
@@ -446,6 +457,34 @@ const handleSearch = () => {
 const changePage = (page: number) => {
   currentPage.value = page
   loadList()
+}
+
+// ===== 엑셀 내려받기 — 지금 검색 조건의 전체 결과 (보고 있는 페이지만이 아님) =====
+const exporting = ref(false)
+
+const getTodayDate = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+const handleExportExcel = async () => {
+  if (exporting.value) { return }
+  exporting.value = true
+  try {
+    const blob = await designOfficeService.exportDesignOffices(currentFilters())
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `설계사무소_${getTodayDate()}.xlsx`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    setTimeout(() => window.URL.revokeObjectURL(url), 1000) // 즉시 해제하면 크롬이 파일명을 잃는다
+  } catch (e) {
+    alert(toApiError(e).message)
+  } finally {
+    exporting.value = false
+  }
 }
 
 const loadSigungu = async () => {

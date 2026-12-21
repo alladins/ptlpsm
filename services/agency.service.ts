@@ -4,7 +4,9 @@
  * apiClient 사용 (인증 헤더·쿼리 문자열·에러 정규화 자동).
  * 에러 시 ApiError.message 에 백엔드 메시지가 그대로 들어온다 → 화면에서 그대로 보여줄 것.
  */
-import { apiClient } from '~/services/api/client'
+import { apiClient, ApiError } from '~/services/api/client'
+import { getApiBaseUrl } from '~/services/api/config'
+import { getAuthHeaders } from '~/services/api'
 import type {
   Agency,
   AgencyCompanyCandidate,
@@ -147,6 +149,26 @@ export const designOfficeService = {
   /** 주소·소재 시군구가 빈 곳을 나라장터 업체정보로 채운다 (리드파워 관리자만, 최대 300곳) */
   enrichFromG2b (): Promise<DesignOfficeEnrichResult> {
     return apiClient.post<DesignOfficeEnrichResult>(`${DESIGN_OFFICE_BASE}/enrich-g2b`)
+  },
+
+  /** 엑셀 — 목록과 같은 검색 조건의 전체 결과 (page·size 는 무시된다) */
+  async exportDesignOffices (params: Omit<DesignOfficeSearchParams, 'page' | 'size'>): Promise<Blob> {
+    const query = new URLSearchParams()
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        query.append(key, String(value))
+      }
+    })
+    const qs = query.toString()
+    const response = await fetch(`${getApiBaseUrl()}${DESIGN_OFFICE_BASE}/export${qs ? `?${qs}` : ''}`, {
+      method: 'GET',
+      headers: getAuthHeaders()
+    })
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}))
+      throw new ApiError(response.status, errorData.message || `엑셀 다운로드 실패 (${response.status})`, errorData)
+    }
+    return response.blob()
   },
 
   getDesignOffice (id: number): Promise<DesignOffice> {
