@@ -37,6 +37,16 @@
         </span>
       </div>
 
+      <!-- 취소된 이전 납품요구번호 (새 납품요구서로 바뀐 경우) -->
+      <div v-if="orderData.prevDeliveryRequestNo" class="related-contract-banner">
+        <i class="fas fa-history" />
+        <span class="rcb-text">
+          이전 납품요구번호 <strong>{{ orderData.prevDeliveryRequestNo }}</strong>
+          <template v-if="orderData.prevRequestCancelledDate"> ({{ orderData.prevRequestCancelledDate }} 취소)</template>
+          → 현재 번호로 새로 발행된 건입니다.
+        </span>
+      </div>
+
       <!-- 분할납품요구서 정보 -->
       <FormSection title="분할납품요구서 정보">
         <!-- 1. 계약 정보 -->

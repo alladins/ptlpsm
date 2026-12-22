@@ -77,6 +77,8 @@ export interface OrderTreeNode {
   client: string
   projectName: string
   totalOrderedQuantity: number
+  /** 계약수량 (납품요구서 그대로, 표시용) */
+  contractTotalQuantity?: number
   totalShippedQuantity: number
   totalDeliveredQuantity: number
   inProgressQuantity: number  // 진행중 수량 (출하완료 - 납품완료)

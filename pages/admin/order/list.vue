@@ -89,7 +89,7 @@
           <!-- 검색어 -->
           <div class="search-item search-keyword">
             <label>검색어:</label>
-            <input v-model="searchForm.keyword" type="text" placeholder="프로젝트명, 담당자명" class="keyword-input" @keyup.enter="handleSearch">
+            <input v-model="searchForm.keyword" type="text" placeholder="납품요구번호, 프로젝트명, 담당자명" class="keyword-input" @keyup.enter="handleSearch">
           </div>
 
           <!-- 상태 -->
