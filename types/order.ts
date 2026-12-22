@@ -105,6 +105,10 @@ export interface OrderSearchRequest {
 
 export interface OrderDetailResponse extends OrderResponse {
   preNotificationNo?: string
+  /** 이전 납품요구번호 (취소 후 새 납품요구서로 바뀐 경우) */
+  prevDeliveryRequestNo?: string
+  /** 이전 납품요구 취소일 */
+  prevRequestCancelledDate?: string
   /** 공문(갑지) 수신자명 (즉석 입력 저장값, 없으면 자동값) */
   recipientName?: string
   clientNo?: string

@@ -30,7 +30,7 @@
         <span class="separator">|</span>
 
         <span class="quantity-info">
-          {{ formatQuantity(order.totalDeliveredQuantity) }} / {{ formatQuantity(order.totalOrderedQuantity) }} {{ order.unit }}
+          {{ formatQuantity(order.totalDeliveredQuantity) }} / {{ formatQuantity(order.contractTotalQuantity ?? order.totalOrderedQuantity) }} {{ order.unit }}
         </span>
 
         <span class="shipment-count-badge">

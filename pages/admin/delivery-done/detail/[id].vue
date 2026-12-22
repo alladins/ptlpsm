@@ -148,8 +148,8 @@
               <span>납품 현황</span>
             </div>
             <div class="info-grid grid-4">
-              <FormField label="총 발주수량">
-                <input type="text" :value="formatNumber(data.totalOrderedQuantity)" class="form-input-sm text-right" readonly>
+              <FormField label="총 계약수량">
+                <input type="text" :value="formatNumber(data.contractTotalQuantity ?? data.totalOrderedQuantity)" class="form-input-sm text-right" readonly>
               </FormField>
               <FormField label="총 납품수량">
                 <input type="text" :value="formatNumber(data.totalDeliveredQuantity)" class="form-input-sm text-right" readonly>
@@ -186,21 +186,16 @@
               <i class="fas fa-won-sign" />
               <span>금액 정보</span>
             </div>
-            <!-- ★ 정책: 매출·집계는 품대계(item_total_amount) 단일 기준. 본 표시는 발주서/납품요구와의 시각 통일 (품목총액 + 수수료 = 총 계약금액). -->
+            <!-- ★ 정책: 총 계약금액 = 품대계(item_total_amount). 납품요구 상세와 같은 표시.
+                 수수료는 참고용으로만 표기하며 합계 계산에 포함하지 않는다. -->
             <div class="amount-display">
-              <div class="amount-item">
-                <label>품목총액</label>
-                <span>{{ formatCurrency(data.itemTotalAmount || 0) }}</span>
-              </div>
-              <span class="amount-operator">+</span>
-              <div class="amount-item">
-                <label>수수료</label>
-                <span>{{ formatCurrency(data.commission || 0) }}</span>
-              </div>
-              <span class="amount-operator">=</span>
               <div class="amount-item total">
                 <label>총 계약금액</label>
-                <span>{{ formatCurrency(data.totalAmount || 0) }}</span>
+                <span>{{ formatCurrency(data.itemTotalAmount || 0) }}</span>
+              </div>
+              <div class="amount-item" style="font-size: 0.85em; color: #888;">
+                <label>수수료 (참고)</label>
+                <span>{{ formatCurrency(data.commission || 0) }}</span>
               </div>
             </div>
             <!-- 변경계약 건 금액 기준 안내 (2026-12-07 한림 — 납품확인 완료 때 본계약 금액으로 되돌아가던 문제 수정) -->
@@ -208,11 +203,11 @@
               class="amount-guide"
               icon="fa-info-circle"
               tone="info"
-              summary="변경계약이 있으면 마지막 변경계약 금액이 품목총액이며, 납품확인서·납품완료계 합계도 이 금액으로 나갑니다."
+              summary="변경계약이 있으면 마지막 변경계약 금액이 총 계약금액이며, 납품확인서·납품완료계 합계도 이 금액으로 나갑니다."
             >
               <ul class="amount-guide-list">
-                <li>납품확인서의 «합계»·«납품청구금액», 납품완료계의 «계약금액»·«합계»가 모두 이 품목총액입니다.</li>
-                <li>품목총액이 아래 품목 목록의 금액 합과 다르면 서류를 내보내기 전에 관리자에게 납품요구번호를 알려 주세요.</li>
+                <li>납품확인서의 «합계»·«납품청구금액», 납품완료계의 «계약금액»·«합계»가 모두 이 총 계약금액입니다.</li>
+                <li>총 계약금액이 아래 품목 목록의 금액 합과 다르면 서류를 내보내기 전에 관리자에게 납품요구번호를 알려 주세요.</li>
                 <li>금액이 바로잡히면 <b>[PDF 재발행]</b>을 눌러 서류를 다시 만듭니다.</li>
               </ul>
             </GuideNotice>
@@ -277,7 +272,7 @@
                 <th>규격</th>
                 <th>단위</th>
                 <th>단가</th>
-                <th>발주수량</th>
+                <th>계약수량</th>
                 <th>추가수량</th>
                 <th>유효수량</th>
                 <th>납품수량</th>
@@ -309,7 +304,7 @@
                   {{ formatNumber(item.unitPrice) }}
                 </td>
                 <td class="text-right">
-                  {{ formatNumber(item.orderedQuantity) }}
+                  {{ formatNumber(item.contractQuantity ?? item.orderedQuantity) }}
                 </td>
                 <td class="text-right">
                   <span v-if="item.additionalQuantity > 0" class="text-additional">
@@ -338,7 +333,7 @@
                   합계
                 </td>
                 <td class="text-right font-semibold">
-                  {{ formatNumber(totalOrderedQty) }}
+                  {{ formatNumber(totalContractQty) }}
                 </td>
                 <td class="text-right font-semibold">
                   <span v-if="totalAdditionalQty > 0" class="text-additional">+{{ formatNumber(totalAdditionalQty) }}</span>
@@ -358,6 +353,9 @@
             </tbody>
           </table>
         </div>
+        <p v-if="totalContractQty !== totalOrderedQty" class="quantity-basis-note">
+          계약수량은 납품요구서 그대로이며 서류·청구에 쓰입니다. 유효·잔여수량은 출하 단위(2㎡)에 맞춰 짝수로 계산한 내부 수량입니다.
+        </p>
       </FormSection>
 
       <!--
@@ -927,6 +925,12 @@ const totalOrderedQty = computed(() => {
   if (!data.value?.items) { return 0 }
   return data.value.items.reduce((sum: number, item: any) => sum + (item.orderedQuantity || 0), 0)
 })
+// 화면 표시용 계약수량 합계 (납품요구서 그대로)
+const totalContractQty = computed(() => {
+  if (!data.value?.items) { return 0 }
+  const sum = data.value.items.reduce((acc: number, item: any) => acc + (item.contractQuantity ?? item.orderedQuantity ?? 0), 0)
+  return Math.round(sum * 100) / 100
+})
 const totalAdditionalQty = computed(() => {
   if (!data.value?.items) { return 0 }
   return data.value.items.reduce((sum: number, item: any) => sum + (item.additionalQuantity || 0), 0)
@@ -1358,6 +1362,12 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.quantity-basis-note {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
 @import '@/assets/css/admin-common.css';
 @import '@/assets/css/admin-forms.css';
 @import '@/assets/css/admin-buttons.css';
