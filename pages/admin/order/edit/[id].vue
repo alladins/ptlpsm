@@ -40,6 +40,16 @@
 
       <!-- 기본정보 탭 -->
       <div v-show="activeTab === 'info'" class="tab-content">
+        <!-- 취소된 이전 납품요구번호 (새 납품요구서로 바뀐 경우) — 목록에서 바로 오는 화면이라 접힘 영역 밖에 둔다 -->
+        <div v-if="orderData?.prevDeliveryRequestNo" class="order-prev-no-banner">
+          <i class="fas fa-history" />
+          <span>
+            이전 납품요구번호 <strong>{{ orderData.prevDeliveryRequestNo }}</strong>
+            <template v-if="orderData.prevRequestCancelledDate"> ({{ orderData.prevRequestCancelledDate }} 취소)</template>
+            → 현재 번호로 새로 발행된 건입니다.
+          </span>
+        </div>
+
         <!-- 분할납품요구서 정보 (접기/펼치기, 기본 접힘) -->
         <AccordionSection
           title="분할납품요구서 정보"
@@ -1394,6 +1404,25 @@ onMounted(async () => {
 .status-completed {
   background: #d1fae5;
   color: #059669;
+}
+
+/* 이전 납품요구번호 안내 — 전역 <style> 이라 이 화면 전용 이름을 쓴다 */
+.order-prev-no-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 0.75rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #f59e0b;
+  border-radius: 0.375rem;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.order-prev-no-banner strong {
+  color: #1e293b;
 }
 
 /* 영업 담당자 (2026-09-30) — 전역 <style> 이라 이 화면 전용 이름을 쓴다 */
